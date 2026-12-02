@@ -42,6 +42,13 @@ Imports
     pd.options.mode.chained_assignment = None
     pcntoolkit.util.output.Output.set_show_messages(False)
 
+
+.. code:: text
+
+    /tmp/ipykernel_3140/3132797.py:20: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
+      pd.options.mode.chained_assignment = None
+
+
 1. See which pretrained models are available
 --------------------------------------------
 
@@ -91,40 +98,28 @@ first ask the server which ones are available.
 
 The file names tell you what each model contains:
 
-+-----------------------------------+-----------------------------------+
-| Part of the name                  | Meaning                           |
-+===================================+===================================+
-| ``BLRw``                          | Bayesian Linear Regression with a |
-|                                   | warp (`Fraza et al.,              |
-|                                   | 2021 <https://doi.org/10.1        |
-|                                   | 016/j.neuroimage.2021.118715>`__) |
-+-----------------------------------+-----------------------------------+
-| ``HBR_Sb``                        | Hierarchical Bayesian Regression  |
-|                                   | with a SHASH likelihood (`de Boer |
-|                                   | et al.,                           |
-|                                   | 2024 <https://direct.mit.edu/i    |
-|                                   | mag/article/doi/10.1162/imag_a_00 |
-|                                   | 132/120371/Non-Gaussian-normative |
-|                                   | -modelling-with-hierarchical>`__) |
-+-----------------------------------+-----------------------------------+
-| ``ct`` / ``sa`` / ``sc``          | cortical thickness / surface area |
-|                                   | / subcortical volumes (sMRI)      |
-+-----------------------------------+-----------------------------------+
-| ``fa``                            | fractional anisotropy (dMRI)      |
-+-----------------------------------+-----------------------------------+
-| ``fc``                            | functional connectivity (fMRI)    |
-+-----------------------------------+-----------------------------------+
-| ``vox``                           | voxelwise normative models        |
-+-----------------------------------+-----------------------------------+
-| ``DK`` / ``DES``                  | Desikan-Killiany / Destrieux      |
-|                                   | parcellation                      |
-+-----------------------------------+-----------------------------------+
-| ``67K``, ``79K``, …               | number of subjects the model was  |
-|                                   | trained on                        |
-+-----------------------------------+-----------------------------------+
-| ``89sites``, ``100sites``, …      | number of sites the model was     |
-|                                   | trained on                        |
-+-----------------------------------+-----------------------------------+
++-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+
+| Part of the name                  | Meaning                                                                                                                           |
++===================================+===================================================================================================================================+
+| ``BLRw``                          | Bayesian Linear Regression with a warp (`Fraza et al., 2021 <https://doi.org/10.1016/j.neuroimage.2021.118715>`__)                |
++-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+
+| ``HBR_Sb``                        | Hierarchical Bayesian Regression with a SHASH likelihood (`de Boer et al.,                                                        |
+|                                   | 2024 <https://direct.mit.edu/imag/article/doi/10.1162/imag_a_00132/120371/Non-Gaussian-normative-modelling-with-hierarchical>`__) |
++-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+
+| ``ct`` / ``sa`` / ``sc``          | cortical thickness / surface area / subcortical volumes (sMRI)                                                                    |
++-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+
+| ``fa``                            | fractional anisotropy (dMRI)                                                                                                      |
++-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+
+| ``fc``                            | functional connectivity (fMRI)                                                                                                    |
++-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+
+| ``vox``                           | voxelwise normative models                                                                                                        |
++-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+
+| ``DK`` / ``DES``                  | Desikan-Killiany / Destrieux parcellation                                                                                         |
++-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+
+| ``67K``, ``79K``, …               | number of subjects the model was trained on                                                                                       |
++-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+
+| ``89sites``, ``100sites``, …      | number of sites the model was trained on                                                                                          |
++-----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------+
 
 All our pretrained models are estimated on healthy subject only.
 
@@ -180,7 +175,8 @@ parcellation, trained on 67.000 subjects from 89 sites.
 
 .. code:: text
 
-    Model available at c:\Users\kontsi\Documents\GitHub\PCNtoolkit-local\examples\resources\pretrained\BLRw_ct_DES_lifespan_67K_89sites
+    Downloading BLRw_ct_DES_lifespan_67K_89sites ...
+    Model available at /home/runner/work/PCNtoolkit/PCNtoolkit/resources/pretrained/BLRw_ct_DES_lifespan_67K_89sites
 
 
 3. Load the model and see what it expects
@@ -212,9 +208,9 @@ models published earlier.
 
 .. code:: text
 
-    C:\Users\kontsi\Documents\GitHub\PCNtoolkit-local\pcntoolkit\util\migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.1.1, but you are running v1.4.0. Loading this model in v1.4.0...
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.1.2, but you are running v1.4.0. Loading this model in v1.4.0...
       warnings.warn(
-    C:\Users\kontsi\Documents\GitHub\PCNtoolkit-local\pcntoolkit\util\migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.1.2, but you are running v1.4.0. Loading this model in v1.4.0...
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.1.1, but you are running v1.4.0. Loading this model in v1.4.0...
       warnings.warn(
 
 
