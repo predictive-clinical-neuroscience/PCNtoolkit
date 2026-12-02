@@ -57,12 +57,12 @@ def list_models() -> pd.DataFrame:
     Returns
     -------
     pd.DataFrame
-        One row per model, with columns ``kind`` (``"models"`` or
-        ``"correlation_matrices"``), ``modality`` (e.g. ``"anat"``) and
-        ``name``. Pass ``name`` to ``fetch_model`` or
-        ``fetch_correlation_matrix``.
+        One row per model, with columns:
+        - ``kind`` (``"models"`` or ``"correlation_matrices"``)
+        - ``modality`` (e.g. ``"anat"``)
+        - ``name``
     """
-    root, token, _ = _storage(_load_index())
+    root, token, _ = _turn_link_into_webdav(_load_index())
     rows = [
         {"kind": kind, "modality": modality, "name": name}
         for kind in (MODELS, CORRELATION_MATRICES)
@@ -76,17 +76,15 @@ def fetch_model(
 ) -> str:
     """Download a pretrained normative model and return its folder.
 
-    The model is saved to ``<save_dir>/<name>/<version>/``. If that folder
+    The model is saved to ``<save_dir>/<model name>/<version>/``. If that folder
     already exists, nothing is downloaded.
 
     Parameters
     ----------
     name : str
-        Model name, as shown by ``list_models()``. Old names of renamed
-        models also work.
+        Model name
     version : str | None
         Version to download, e.g. ``"1.0"``. Defaults to the latest version.
-        Pass a version to get the same model every time you run your code.
     save_dir : str | None
         Folder to save models in. Defaults to the PCNtoolkit save folder,
         ``~/.pcntoolkit/saves`` (or ``$PCN_HOME_DIR/saves``).
@@ -123,7 +121,7 @@ def fetch_correlation_matrix(
     Parameters
     ----------
     name : str
-        Name of the correlation matrices, as shown by ``list_models()``.
+        Name of the correlation matrices.
     version : str | None
         Version to download, e.g. ``"1.0"``. Defaults to the latest version.
     save_dir : str | None
@@ -143,6 +141,9 @@ def fetch_correlation_matrix(
         If there is no such version.
     """
     return _fetch(name, version, save_dir, CORRELATION_MATRICES)
+
+
+# ----------------------------- private helpers -----------------------------
 
 
 def _fetch(name: str, version: str | None, save_dir: str | None, kind: str) -> str:
@@ -165,8 +166,8 @@ def _fetch(name: str, version: str | None, save_dir: str | None, kind: str) -> s
         The ``<save_dir>/<name>/<version>`` folder.
     """
     index = _load_index()
-    root, token, share_link = _storage(index)
-    name = _resolve_name(name, index.get("renamed", {}))
+    root, token, share_link = _turn_link_into_webdav(index)
+    name = _handle_renames(name, index.get("renamed", {}))
     folder = _find_folder(root, token, kind, name)
     versions = _list_versions(root, token, folder)
     version = _choose_version(name, version, versions, f"{share_link}?dir=/{folder}")
@@ -210,7 +211,7 @@ def _load_index() -> dict:
     return index
 
 
-def _storage(index: dict) -> tuple[str, str, str]:
+def _turn_link_into_webdav(index: dict) -> tuple[str, str, str]:
     """Turn the share link in the index into a WebDAV address and token.
 
     A public share ``https://<host>/s/<token>`` can be read without logging
@@ -232,7 +233,7 @@ def _storage(index: dict) -> tuple[str, str, str]:
     return f"{parsed.scheme}://{parsed.netloc}/public.php/webdav", token, share_link
 
 
-def _resolve_name(name: str, renamed: dict[str, str]) -> str:
+def _handle_renames(name: str, renamed: dict[str, str]) -> str:
     """Follow renames (``a -> b -> c``) to the current name.
 
     Parameters
@@ -453,7 +454,7 @@ def _download_version(
         _unzip(zip_path, extracted)
         os.remove(zip_path)
 
-        content = _content_root(extracted)
+        content = _find_unzipped_root(extracted)
         if kind == MODELS:
             expected = "model/normative_model.json"
             ok = os.path.isfile(os.path.join(content, "model", "normative_model.json"))
@@ -484,7 +485,7 @@ def _download_version(
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def _content_root(folder: str) -> str:
+def _find_unzipped_root(folder: str) -> str:
     """Step into the single top folder, if the zip wrapped everything in one.
 
     Parameters
@@ -503,6 +504,9 @@ def _content_root(folder: str) -> str:
         if os.path.isdir(inner):
             return inner
     return folder
+
+
+# ---------------------------- WebDAV helpers ----------------------------
 
 
 def _url(root: str, path: str) -> str:
@@ -627,6 +631,9 @@ def _download(url: str, token: str, dest: str, label: str | None = None) -> None
                 total=total,
             )
         )
+
+
+# ---------------------------- Zip helpers ----------------------------
 
 
 def _unzip(zip_path: str, dest: str) -> None:
