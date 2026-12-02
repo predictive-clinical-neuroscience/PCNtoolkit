@@ -6,6 +6,11 @@ from .dataio.data_factory import (
     load_lnm,
 )
 from .dataio.norm_data import NormData
+from .dataio.pretrained_models import (
+    fetch_correlation_matrix,
+    fetch_model,
+    list_models,
+)
 from .longitudinal import CorrelationMatrix, VelocityModel, ZDiffScore
 from .math_functions.basis_function import (
     BsplineBasisFunction,
@@ -56,6 +61,9 @@ __all__ = [
     "plot_qq",
     "plot_ridge",
     "fetch_example_correlation_matrix",
+    "fetch_model",
+    "fetch_correlation_matrix",
+    "list_models",
     "load_fcon1000",
     "load_lnm",
     "Runner",
