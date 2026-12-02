@@ -570,11 +570,6 @@ class InferenceMethod(ABC):
         """
         Compute the log posterior predictive density of each observation.
 
-        Each posterior draw (one sampled set of parameters) gives a density.
-        The result is the log of the mean of these densities. It is never
-        below the mean of their logs, so MLL and MSLL are never higher than
-        with that mean.
-
         Parameters
         ----------
         model : pm.Model
