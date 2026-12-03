@@ -50,7 +50,7 @@ Imports
 
 .. code:: text
 
-    /tmp/ipykernel_2623/4085148349.py:30: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
+    /tmp/ipykernel_2531/4085148349.py:30: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
       pd.options.mode.chained_assignment = None  # default='warn'
 
 
@@ -89,12 +89,12 @@ right amygdala, a deep brain structure.
 
 .. code:: text
 
-    Process: 2623 - 2026-10-27 14:33:32 - Removed 0 NANs
-    Process: 2623 - 2026-10-27 14:33:32 - Dataset "fcon1000" created.
+    Process: 2531 - 2026-12-02 17:21:32 - Removed 0 NANs
+    Process: 2531 - 2026-12-02 17:21:32 - Dataset "fcon1000" created.
         - 1078 observations
         - 1078 unique subjects
         - 1 covariates
-        - 217 response variables
+        - 213 response variables
         - 2 batch effects:
         	sex (2)
     	site (23)
@@ -174,45 +174,43 @@ model.
 
 A normative model has a number of configuration options:
 
--  ``savemodel``: Whether to save the model after fitting. It creates a
-   JSON file containing your trained model parameters. This is useful
-   to:
+- ``savemodel``: Whether to save the model after fitting. It creates a
+  JSON file containing your trained model parameters. This is useful to:
 
-   -  *Avoid re-fitting*: Load the saved model later instead of training
-      from scratch every time.
-   -  *Share with collaborators*: Send the file to colleagues, who can
-      update it with their own data, producing a better model trained on
-      more data combined. We will cover this in the federated learning
-      tutorial.
+  - *Avoid re-fitting*: Load the saved model later instead of training
+    from scratch every time.
+  - *Share with collaborators*: Send the file to colleagues, who can
+    update it with their own data, producing a better model trained on
+    more data combined. We will cover this in the federated learning
+    tutorial.
 
--  ``evaluate_model``: Whether to evaluate the model after fitting. It
-   computes a set of metrics are computed that tell you how well your
-   model fits the data. For more information, see our evaluation metrics
-   tutorial.
+- ``evaluate_model``: Whether to evaluate the model after fitting. It
+  computes a set of metrics are computed that tell you how well your
+  model fits the data. For more information, see our evaluation metrics
+  tutorial.
 
--  ``saveresults``: Whether to save the per-subject results after
-   predicting. Results include:
+- ``saveresults``: Whether to save the per-subject results after
+  predicting. Results include:
 
-   -  how far the observed value for this subject is from the fitted
-      model’s predicted typical value for someone with similar
-      covariates and batch effects (``Z``)
-   -  how statistically surprising the observed value for this subject
-      is under the fitted model’s predicted distribution (``logp``).
-   -  fitted model’s predicted distribution at selected centiles (such
-      as the 5th, 50th, and 95th centiles) for this subject
-      (``centiles``)
-   -  summary of evaluation metrics for each response variable, when
-      ``evaluate_model`` is enabled.
+  - how far the observed value for this subject is from the fitted
+    model’s predicted typical value for someone with similar covariates
+    and batch effects (``Z``)
+  - how statistically surprising the observed value for this subject is
+    under the fitted model’s predicted distribution (``logp``).
+  - fitted model’s predicted distribution at selected centiles (such as
+    the 5th, 50th, and 95th centiles) for this subject (``centiles``)
+  - summary of evaluation metrics for each response variable, when
+    ``evaluate_model`` is enabled.
 
--  ``saveplots``: Whether to save the plots after fitting.
+- ``saveplots``: Whether to save the plots after fitting.
 
--  ``save_dir``: The directory to save the model, results, and plots.
+- ``save_dir``: The directory to save the model, results, and plots.
 
--  ``inscaler``: The scaler to use for the input data. Can be either one
-   of “standardize”, “minmax”, “robminmax”, “none”
+- ``inscaler``: The scaler to use for the input data. Can be either one
+  of “standardize”, “minmax”, “robminmax”, “none”
 
--  ``outscaler``: The scaler to use for the output data. Can be either
-   one of “standardize”, “minmax”, “robminmax”, “none”
+- ``outscaler``: The scaler to use for the output data. Can be either
+  one of “standardize”, “minmax”, “robminmax”, “none”
 
 .. code:: ipython3
 
@@ -246,28 +244,28 @@ All results can be found in the save directory.
 
 .. code:: text
 
-    Process: 2623 - 2026-10-27 14:33:32 - Fitting models on 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:32 - Fitting model for Right-Amygdala.
-    Process: 2623 - 2026-10-27 14:33:33 - Making predictions on 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing z-scores for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing z-scores for Right-Amygdala.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing centiles for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing centiles for Right-Amygdala.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing log-probabilities for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing log-probabilities for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing log-probabilities for Right-Amygdala.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing yhat for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing yhat for Right-Amygdala.
-    Process: 2623 - 2026-10-27 14:33:33 - Making predictions on 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing z-scores for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing z-scores for Right-Amygdala.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing centiles for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing centiles for Right-Amygdala.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing log-probabilities for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing log-probabilities for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing log-probabilities for Right-Amygdala.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing yhat for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing yhat for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:32 - Fitting models on 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:32 - Fitting model for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:33 - Making predictions on 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing z-scores for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing z-scores for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing centiles for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing centiles for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing log-probabilities for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing log-probabilities for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing log-probabilities for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing yhat for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing yhat for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:33 - Making predictions on 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing z-scores for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing z-scores for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing centiles for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing centiles for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing log-probabilities for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing log-probabilities for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing log-probabilities for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing yhat for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing yhat for Right-Amygdala.
 
 
 Looking at the printed messages, we can identify three main steps:
@@ -298,7 +296,7 @@ Let’s start with the centiles plot:
 
 .. code:: text
 
-    Process: 2623 - 2026-10-27 14:33:33 - Dataset "centile" created.
+    Process: 2531 - 2026-12-02 17:21:33 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -307,10 +305,10 @@ Let’s start with the centiles plot:
         	sex (1)
     	site (1)
         
-    Process: 2623 - 2026-10-27 14:33:33 - Computing centiles for 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Computing centiles for Right-Amygdala.
-    Process: 2623 - 2026-10-27 14:33:33 - Harmonizing data on 1 response variables.
-    Process: 2623 - 2026-10-27 14:33:33 - Harmonizing data for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing centiles for 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Computing centiles for Right-Amygdala.
+    Process: 2531 - 2026-12-02 17:21:33 - Harmonizing data on 1 response variables.
+    Process: 2531 - 2026-12-02 17:21:33 - Harmonizing data for Right-Amygdala.
 
 
 
@@ -762,49 +760,63 @@ Fit the model
 
 .. code:: text
 
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.8749209772067033e-46.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.052806862952399e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:342: UserWarning: Process: 2623 - 2026-10-27 14:33:50 - Posterior estimation failed: 
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 2531 - 2026-12-02 17:21:49 - Posterior estimation failed: 
     Matrix is not positive definite. 
     The optimizer could not find a stable solution. Retrying optimization.
       warnings.warn(message, category)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 7.176897254651122e-45.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 7.054848470979744e-29.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.479209053968284e-41.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 8.945389383034163e-29.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 7.054848450876669e-29.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.4823879946942112e-34.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.0212834563577796e-45.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 3.867588466884767e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.874920977206761e-46.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.052806862952419e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 5.3823585293824684e-49.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.2843913930544738e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 9.885815344404344e-29.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.9482348860252014e-44.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.874904057091889e-46.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.05240197297613e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.874920977206631e-46.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.05264209388172e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.8748584273318678e-46.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.052806862952327e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.3264956440937163e-47.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.052450342971202e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.135928938765907e-48.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.052806862952296e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.021309304207873e-47.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 3.693656229389666e-39.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 3.3345842506116585e-41.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.2054592728038437e-44.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.0234297283478483e-41.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.05280686295233e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.342430573341322e-46.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 7.867916323639435e-39.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.8749209772067045e-46.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.0373660957075289e-42.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.8752012455748466e-46.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.8872030492619107e-44.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.1788065231769523e-45.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.076846062005243e-45.
+      invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.052806862952278e-45.
+      invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.052806862952232e-45.
+      invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.052806862952401e-45.
+      invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.05282157940751e-45.
+      invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.052806862952339e-45.
+      invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.05280686295235e-45.
+      invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 3.866868269481252e-45.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
 
 
@@ -1046,15 +1058,15 @@ females):
 
 .. code:: text
 
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
     /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/plotter.py:1132: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
       g.figure.tight_layout()
@@ -1066,15 +1078,15 @@ females):
 
 .. code:: text
 
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
     /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/plotter.py:1132: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
       g.figure.tight_layout()
@@ -1148,8 +1160,8 @@ What’s next?
 
 Now we have a normative BLR model, we can use it to:
 
--  Harmonize data
--  Synthesize new data
+- Harmonize data
+- Synthesize new data
 
 Harmonize
 ~~~~~~~~~
