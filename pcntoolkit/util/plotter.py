@@ -730,8 +730,14 @@ def _plot_centiles_advanced(
                 if show_other_data and not non_be_df.empty:
                     handles.append(
                         Line2D(
-                            [], [], linestyle="none", marker="s", color="#696969",
-                            markersize=np.sqrt(10), markeredgewidth=0, alpha=0.4,
+                            [],
+                            [],
+                            linestyle="none",
+                            marker="s",
+                            color="#696969",
+                            markersize=np.sqrt(10),
+                            markeredgewidth=0,
+                            alpha=0.4,
                         )
                     )
                     labels.append("Other data")
