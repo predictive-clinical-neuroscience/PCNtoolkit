@@ -12,6 +12,7 @@ import seaborn as sns  # type: ignore
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties
+from matplotlib.lines import Line2D
 
 from pcntoolkit.dataio.norm_data import NormData
 from pcntoolkit.math_functions.velocity import validate_thrivelines
@@ -724,14 +725,24 @@ def _plot_centiles_advanced(
 
             if show_legend:
                 legend = scatter.get_legend()
-                if legend:
-                    handles = legend.legend_handles
-                    labels = [t.get_text() for t in legend.get_texts()]
-                    ax.legend(
-                        handles,
-                        labels,
-                        title_fontsize=10,
+                handles = list(legend.legend_handles) if legend else []
+                labels = [t.get_text() for t in legend.get_texts()] if legend else []
+                if show_other_data and not non_be_df.empty:
+                    handles.append(
+                        Line2D(
+                            [],
+                            [],
+                            linestyle="none",
+                            marker="s",
+                            color="#696969",
+                            markersize=np.sqrt(10),
+                            markeredgewidth=0,
+                            alpha=0.4,
+                        )
                     )
+                    labels.append("Other data")
+                if handles:
+                    ax.legend(handles, labels, title_fontsize=10)
             else:
                 legend = ax.get_legend()
                 if legend is not None:
