@@ -188,7 +188,9 @@ class Runner:
         Raises
         ------
         RuntimeError
-            If at least one job failed. Nothing is loaded in that case.
+            If at least one job failed. Nothing is loaded in that case, but the
+            runner state is saved first, so the failed jobs can be resubmitted
+            with ``Runner.load_from_state`` and ``re_submit_failed_jobs``.
         """
         if self.parallelize:
             if observe:
@@ -199,11 +201,14 @@ class Runner:
                 _, self.finished_jobs, self.failed_jobs = self.check_jobs_status()
                 # A failed job leaves its response variables out of save_dir
                 if self.failed_jobs:
+                    # Save the state first, so that the failed jobs can be resubmitted
+                    runner_file = self.save()
                     raise RuntimeError(
                         Output.error(
                             Errors.ERROR_FAILED_JOBS,
                             n_failed=len(self.failed_jobs),
                             log_dir=self.unique_log_dir,
+                            runner_file=runner_file,
                         )
                     )
                 if data_sources:
@@ -1091,8 +1096,14 @@ exit $exit_code
         else:
             data_source.load_results(os.path.join(self.save_dir, "results"))
 
-    def save(self) -> None:
-        """Save the runner state to a JSON file in the save directory."""
+    def save(self) -> str:
+        """Save the runner state to a JSON file in the temporary directory.
+
+        Returns
+        -------
+        str
+            Path of the saved ``runner_state.json``.
+        """
         runner_state = {
             "active_jobs": self.active_jobs,
             "log_dir": self.log_dir,
@@ -1114,6 +1125,7 @@ exit $exit_code
         Output.print(Messages.SAVING_RUNNER_STATE, runner_file=runner_file)
         with open(runner_file, "w") as f:
             json.dump(runner_state, f, indent=4)
+        return runner_file
 
     @classmethod
     def load_from_state(cls, runner_file: str) -> "Runner":
