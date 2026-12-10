@@ -9,7 +9,7 @@ import glob
 import json
 import os
 import uuid
-from typing import List, Optional, Tuple, Union
+from typing import Any, List, Optional, Tuple, Union
 
 import numpy as np
 import scipy.stats as stats
@@ -56,8 +56,8 @@ class NormativeModel:
         Whether to save the results.
     saveplots : bool
         Whether to save the plots.
-    save_dir : str
-        Directory to save the model, results, and plots.
+    save_dir : str or None
+        Directory to save the model, results, and plots. Default is None.
     inscaler : str
         Input (X/covariates) scaler to use.
     outscaler: str
@@ -90,7 +90,11 @@ class NormativeModel:
         self.evaluate_model: bool = evaluate_model
         self.saveresults: bool = saveresults
         self.saveplots: bool = saveplots
-        self._save_dir = save_dir if save_dir is not None else get_default_save_dir()
+        if save_dir is None:
+            save_dir = get_default_save_dir()
+            if savemodel or saveresults or saveplots:
+                Output.print(Messages.NO_SAVE_DIR_SPECIFIED, save_dir=save_dir)
+        self._save_dir = save_dir
         self.inscaler: str = inscaler
         self.outscaler: str = outscaler
         self.y_transform: Optional[str] = y_transform
@@ -231,11 +235,43 @@ class NormativeModel:
         return predict_data
 
     def transfer(
-        self, transfer_data: NormData, save_dir: str | None = None, **kwargs
+        self,
+        transfer_data: NormData,
+        save_dir: str | None = None,
+        reestimate_batch_effects: list[str] | None = None,
+        **kwargs: Any,
     ) -> NormativeModel:
+        """Transfer the model to a new dataset.
+
+        Parameters
+        ----------
+        transfer_data : NormData
+            Data to adapt the model to.
+        save_dir : str | None, optional
+            Where to save the transferred model. Default: ``<save_dir>_transfer``.
+        reestimate_batch_effects : list[str] | None, optional
+            BLR only. Batch effects to not keep their pretrained estimate, but to re-estimate from
+            the adaptation data. Default is None, which keeps all pretrained model estimates.
+        **kwargs : Any
+            Passed to the ``transfer`` method of the regression model.
+
+        Returns
+        -------
+        NormativeModel
+            The transferred model.
+
+        Raises
+        ------
+        NotImplementedError
+            If ``reestimate_batch_effects`` is given for a model that is not BLR.
         """
-        Transfers the model to a new dataset.
-        """
+        is_blr = isinstance(self.template_regression_model, BLR)
+        if reestimate_batch_effects is not None:
+            if not is_blr:
+                raise NotImplementedError(
+                    Output.error(Errors.ERROR_TRANSFER_REESTIMATE_NOT_IMPLEMENTED)
+                )
+            kwargs["reestimate_batch_effects"] = reestimate_batch_effects
         new_model = NormativeModel(
             copy.deepcopy(self.template_regression_model),
             savemodel=True,
@@ -263,15 +299,26 @@ class NormativeModel:
         new_model.preprocess(transfer_data)
 
         if self.unique_batch_effects is not None:
-            if len(transfer_data.batch_effect_dims) < len(self.batch_effect_dims):
-                Output.warning(Warnings.TRANSFER_DATA_FEWER_BATCH_EFFECTS)
+            missing = [
+                str(be)
+                for be in self.batch_effect_dims
+                if be not in transfer_data.unique_batch_effects
+            ]
+            if missing:
+                Output.warning(
+                    Warnings.TRANSFER_DATA_FEWER_BATCH_EFFECTS,
+                    batch_effects=", ".join(missing),
+                )
         new_model.register_batch_effects(transfer_data)
+        if is_blr and self.unique_batch_effects is not None:
+            self._combine_pretrained_and_new_batch_effects(new_model)
 
         Output.print(Messages.TRANSFERRING_MODELS, n_models=len(respvar_intersection))
         for responsevar in respvar_intersection:
             Output.print(Messages.TRANSFERRING_MODEL, model_name=responsevar)
             resp_transfer_data = transfer_data.sel({"response_vars": responsevar})
             X, be, be_maps, Y, _ = new_model.extract_data(resp_transfer_data)
+            # Transfer
             new_model[responsevar] = self[responsevar].transfer(
                 X, be, be_maps, Y, **kwargs
             )
@@ -296,6 +343,24 @@ class NormativeModel:
         new_model = self.transfer(transfer_data, save_dir, **kwargs)
         new_model.predict(predict_data)
         return new_model
+
+    def _combine_pretrained_and_new_batch_effects(
+        self, new_model: NormativeModel
+    ) -> None:
+        """Keep the batch effects of both the pretrained and the new dataset.
+
+        So the transferred model can still predict the pretrained sites.
+
+        Parameters
+        ----------
+        new_model : NormativeModel
+            Transferred model, with the batch effects of the new dataset.
+        """
+        for be, levels in new_model.unique_batch_effects.items():
+            for lvl in self.unique_batch_effects.get(be, []):
+                if lvl not in levels:
+                    new_model.batch_effects_maps[be][lvl] = len(levels)
+                    levels.append(lvl)
 
     def extend(
         self,
@@ -548,9 +613,24 @@ class NormativeModel:
         into : NormBase, optional
             The normative model to load the data into. If None, a new normative model is created.
             This is useful if you want to load a normative model into an existing normative model, for example in the runner.
+
+        Raises
+        ------
+        TypeError
+            If ``path`` is not a string, e.g. None.
+        FileNotFoundError
+            If ``path`` does not exist.
         """
-        assert isinstance(path, str), f"Path must be a string, got {type(path)}"
-        assert os.path.exists(path), f"Path {path} does not exist"
+        if not isinstance(path, str):
+            raise TypeError(
+                Output.error(
+                    Errors.ERROR_LOAD_PATH_NOT_STRING, path_type=type(path).__name__
+                )
+            )
+        if not os.path.exists(path):
+            raise FileNotFoundError(
+                Output.error(Errors.ERROR_LOAD_PATH_NOT_FOUND, path=path)
+            )
         model_path = os.path.join(path, "model", "normative_model.json")
         with open(model_path, mode="r", encoding="utf-8") as f:
             metadata = json.load(f)

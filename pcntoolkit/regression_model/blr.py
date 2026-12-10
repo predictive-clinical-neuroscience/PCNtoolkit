@@ -14,22 +14,38 @@ and supports both homoskedastic and heteroskedastic noise models.
 from __future__ import annotations
 
 import copy
-from typing import Generator, Literal, Optional
+from typing import TYPE_CHECKING, Any, Generator, Literal, Optional
 
 import numpy as np
 import xarray as xr
 from scipy import linalg, optimize  # type: ignore
 from scipy.linalg import LinAlgError  # type: ignore
+from scipy.stats import norm  # type: ignore
 
 from pcntoolkit.math_functions.basis_function import (
     BasisFunction,
     create_basis_function,
 )
 from pcntoolkit.math_functions.warp import *
-from pcntoolkit.regression_model.regression_model import RegressionModel
-from pcntoolkit.util.data_utils import iter_batch_combinations
+from pcntoolkit.regression_model.regression_model import (
+    YHAT_N_Z,
+    YHAT_Z_MAX,
+    RegressionModel,
+)
+from pcntoolkit.util.data_utils import (
+    batch_combination_to_text,
+    iter_batch_combinations,
+)
 from pcntoolkit.util.migration import registry
 from pcntoolkit.util.output import Errors, Messages, Output, Warnings
+
+if TYPE_CHECKING:
+    from pcntoolkit.dataio.norm_data import NormData
+
+# Minimum subjects per combination of batch effects in BLR.transfer
+MIN_TRANSFER_SUBJECTS = 2
+# Marks a level that keeps its pretrained estimate in BLR.transfer
+KEEP_PRETRAINED_BATCH_EFFECT = -1
 
 
 class BLR(RegressionModel):
@@ -159,6 +175,7 @@ class BLR(RegressionModel):
         self.models_variance = self.heteroskedastic or self.fixed_effect_var
         self.hyp0 = hyp0
         self.hyp: np.ndarray = None  # type: ignore
+        self.pretrained_batch_effects: list[str] = []
 
     def initialize_warp(self) -> None:
         if self.warp_name:
@@ -285,47 +302,6 @@ class BLR(RegressionModel):
         _, self.beta, self.gamma = self.parse_hyps(self.hyp, Phi, Phi_var)
         self.is_fitted = True
 
-    def be_idx_gen(
-        self,
-        be: xr.DataArray,
-        be_maps: dict[str, dict[str, int]],
-    ) -> Generator[tuple[dict[str, object], np.ndarray]]:
-        """Yield encoded batch-effect combinations and their masks.
-
-        Parameters
-        ----------
-        be : xr.DataArray
-            Encoded batch-effect values for each observation.
-        be_maps : dict[str, dict[str, int]]
-            Mapping from batch-effect labels to encoded integer ids.
-
-        Yields
-        ------
-        tuple[dict[str, object], np.ndarray]
-            Encoded batch-effect combination together with its mask.
-        """
-        # Preserve the DataArray dimension order used by the caller.
-        # eg ['site', 'sex']
-        batch_dims = [str(batch_dim) for batch_dim in be.batch_effect_dims.values]
-
-        # Build the integer batch-effect levels expected by the shared
-        # helper.
-        # eg {'site': [0, 1], 'sex': [0, 1, 2]}
-        unique_batch_effects: dict[str, list[int]] = {}
-
-        # Iterate in the same order used by the batch-effect DataArray.
-        # eg ['site', 'sex']
-        for batch_dim in batch_dims:
-            # Collect the encoded ids for this batch-effect dimension.
-            # eg {'site': [0, 1], 'sex': [0, 1, 2]}
-            unique_batch_effects[batch_dim] = list(be_maps[batch_dim].values())
-
-        yield from iter_batch_combinations(
-            be.values,
-            unique_batch_effects,
-            batch_dims,
-        )
-
     def forward(
         self, X: xr.DataArray, be: xr.DataArray, Y: xr.DataArray
     ) -> xr.DataArray:
@@ -347,30 +323,8 @@ class BLR(RegressionModel):
         """
         if not self.is_fitted:
             raise ValueError(Output.error(Errors.BLR_MODEL_NOT_FITTED))
-        np_X = X.values
-        if self.transfered:
-            # Create synthetic batch effect data
-            np_be = np.tile(
-                np.array([list(v.values())[0] for v in self.be_maps.values()]),
-                (X.shape[0], 1),
-            )
-        else:
-            np_be = be.values
         np_Y = Y.values
-        self.ys_s2(np_X, np_be)
-
-        if self.transfered:
-            # Loop over the unique batch effects:
-            # This creates a list of dictionaries
-            # Each dictionary contains a unique combination of batch effects:
-            # [{"sex":"F", "site":"A"}, {"sex":"F", "site":"B"}, {"sex":"M", "site":"A"}, {"sex":"M", "site":"B"}]
-            for t, mask in self.be_idx_gen(be, self.transfered_be_maps):
-                residual_mean, correction_factor = self.correction_coefficients[
-                    str(tuple(t.values()))
-                ]
-
-                self.ys[mask] = self.ys[mask] + residual_mean
-                self.s2[mask] = np.square(np.sqrt(self.s2[mask]) * correction_factor)
+        self.predictive_ys_s2(X, be)
 
         if self.warp:
             warped_y = self.warp.f(np_Y, self.gamma)
@@ -402,25 +356,8 @@ class BLR(RegressionModel):
         """
         if not self.is_fitted:
             raise ValueError(Output.error(Errors.BLR_MODEL_NOT_FITTED))
-        np_X = X.values
-        if self.transfered:
-            # Create synthetic batch effect data
-            np_be = np.tile(
-                np.array([list(v.values())[0] for v in self.be_maps.values()]),
-                (X.shape[0], 1),
-            )
-        else:
-            np_be = be.values
         np_Z = Z.values
-        self.ys_s2(np_X, np_be)
-        if self.transfered:
-            for t, mask in self.be_idx_gen(be, self.transfered_be_maps):
-                residual_mean, correction_factor = self.correction_coefficients[
-                    str(tuple(t.values()))
-                ]
-
-                self.ys[mask] = self.ys[mask] + residual_mean
-                self.s2[mask] = np.square(np.sqrt(self.s2[mask]) * correction_factor)
+        self.predictive_ys_s2(X, be)
 
         # Compute the centiles in the original Y space: centiles = Z * std + mean
         centiles = np_Z * np.sqrt(self.s2) + self.ys
@@ -428,6 +365,108 @@ class BLR(RegressionModel):
             centiles = self.warp.invf(centiles, self.gamma)
 
         return xr.DataArray(centiles, dims=("observations",))
+
+    def predictive_ys_s2(
+        self, X: xr.DataArray, be: xr.DataArray
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Compute the predictive mean and variance in the latent (warped) space.
+
+        For a transferred model, the per-batch-effect corrections are applied.
+        The results are also stored in ``self.ys`` and ``self.s2``.
+
+        Parameters
+        ----------
+        X : xr.DataArray
+            Covariate data
+        be : xr.DataArray
+            Batch effect data
+
+        Returns
+        -------
+        tuple[np.ndarray, np.ndarray]
+            Predictive mean ``ys`` and variance ``s2``, one value per observation.
+        """
+        np_X = X.values
+        # transfer
+        if self.transfered:
+            pretrained_be, new_be = self._split_pretrained_and_new_batch_effects(
+                be, self.transfered_be_maps, self.pretrained_batch_effects
+            )
+            self.ys_s2(np_X, pretrained_be)
+        # fit, predict and extend
+        else:
+            design_be = be.values
+            self.ys_s2(np_X, design_be)
+
+        if self.transfered:
+            combinations_to_correct = list(
+                self._iter_combinations_to_correct(new_be, self.transfered_be_maps)
+            )
+            # Combinations without adaptation subjects have no correction
+            unseen = [
+                batch_combination_to_text(
+                    {d: c for d, c in t.items() if c != KEEP_PRETRAINED_BATCH_EFFECT},
+                    self.transfered_be_maps,
+                )
+                for t, _ in combinations_to_correct
+                if str(tuple(t.values())) not in self.correction_coefficients
+            ]
+            if unseen:
+                raise ValueError(
+                    Output.error(
+                        Errors.ERROR_BLR_TRANSFER_UNSEEN_BATCH_EFFECTS,
+                        batch_effects="; ".join(unseen),
+                    )
+                )
+            for t, mask in combinations_to_correct:
+                residual_mean, correction_factor = self.correction_coefficients[
+                    str(tuple(t.values()))
+                ]
+
+                self.ys[mask] = self.ys[mask] + residual_mean
+                self.s2[mask] = np.square(np.sqrt(self.s2[mask]) * correction_factor)
+        return self.ys, self.s2
+
+    def compute_yhat(
+        self, data: NormData, responsevar: str, X: xr.DataArray, be: xr.DataArray
+    ) -> np.ndarray:
+        """Compute the predicted mean of Y for each observation.
+
+        Same result as ``RegressionModel.compute_yhat``, which calls
+        ``backward`` once for each of 200 Z values. Here the predictive mean
+        and variance are computed once and the 200 Z values are mapped in
+        one array operation.
+
+        Parameters
+        ----------
+        data : NormData
+            Data of one response variable (only used for its size).
+        responsevar : str
+            Name of the response variable, for the progress message.
+        X : xr.DataArray
+            Covariate data
+        be : xr.DataArray
+            Batch effect data
+
+        Returns
+        -------
+        np.ndarray
+            Predicted mean of Y, one value per observation.
+        """
+        if not self.is_fitted:
+            raise ValueError(Output.error(Errors.BLR_MODEL_NOT_FITTED))
+        Z_space = np.linspace(-YHAT_Z_MAX, YHAT_Z_MAX, YHAT_N_Z)
+        Output.print(Messages.COMPUTING_YHAT_MODEL, model_name=responsevar)
+        ys, s2 = self.predictive_ys_s2(X, be)
+        # Column i is backward() at Z = Z_space[i]: Z * std + mean.
+        Y_space = (
+            Z_space[np.newaxis, :] * np.sqrt(s2)[:, np.newaxis] + ys[:, np.newaxis]
+        )
+        if self.warp:
+            Y_space = self.warp.invf(Y_space, self.gamma)
+        Z_pdf = norm.pdf(Z_space)
+        Y_space *= Z_pdf
+        return Y_space.sum(axis=1) / Z_pdf.sum()
 
     def elemwise_logp(
         self, X: xr.DataArray, be: xr.DataArray, Y: xr.DataArray
@@ -454,25 +493,8 @@ class BLR(RegressionModel):
         if not self.is_fitted:
             raise ValueError(Output.error(Errors.BLR_MODEL_NOT_FITTED))
 
-        np_X = X.values
-        if self.transfered:
-            # Create synthetic batch effect data
-            np_be = np.tile(
-                np.array([list(v.values())[0] for v in self.be_maps.values()]),
-                (X.shape[0], 1),
-            )
-        else:
-            np_be = be.values
         np_Y = Y.values
-        self.ys_s2(np_X, np_be)
-
-        if self.transfered:
-            for t, mask in self.be_idx_gen(be, self.transfered_be_maps):
-                residual_mean, correction_factor = self.correction_coefficients[
-                    str(tuple(t.values()))
-                ]
-                self.ys[mask] = self.ys[mask] + residual_mean
-                self.s2[mask] = np.square(np.sqrt(self.s2[mask]) * correction_factor)
+        self.predictive_ys_s2(X, be)
 
         ys = self.ys
         s2 = self.s2
@@ -502,21 +524,94 @@ class BLR(RegressionModel):
         be: xr.DataArray,
         be_maps: dict[str, dict[str, int]],
         Y: xr.DataArray,
-        **kwargs,
+        reestimate_batch_effects: list[str] | None = None,
+        **kwargs: Any,
     ) -> BLR:
-        # Create synthetic batch effect data
-        synth_be = np.tile(
-            np.array([list(v.values())[0] for v in self.be_maps.values()]),
-            (X.shape[0], 1),
+        """Adapt a fitted BLR to new batch effects (e.g. a new site).
+
+        Known levels (e.g. sex F and M) keep their pretrained estimate. New levels
+        (e.g. a new site) get an offset and scale from the transfer data.
+
+        Parameters
+        ----------
+        X : xr.DataArray
+            Covariates of the adaptation subjects.
+        be : xr.DataArray
+            Batch effects of the adaptation subjects.
+        be_maps : dict[str, dict[str, int]]
+            Mapping from batch-effect labels to encoded integer ids.
+        Y : xr.DataArray
+            Response variable of the adaptation subjects.
+        reestimate_batch_effects : list[str] | None, optional
+            Batch effects to not keep their pretrained estimate, but to re-estimate from
+            the adaptation data. Default is None, which keeps all pretrained model
+            estimates.
+        **kwargs : Any
+            Unused. Accepted for compatibility with other regression models.
+
+        Returns
+        -------
+        BLR
+            A copy of the model that holds the corrections.
+
+        Raises
+        ------
+        ValueError
+            If ``reestimate_batch_effects`` names an unknown batch effect, or
+            a combination has fewer than 2 adaptation subjects.
+        """
+        be_dims = [str(d) for d in be.batch_effect_dims.values]
+        reestimate = list(reestimate_batch_effects or [])
+        # Catch typos, e.g. "stie" instead of "site"
+        unknown = [d for d in reestimate if d not in be_dims]
+        if unknown:
+            raise ValueError(
+                Output.error(
+                    Errors.ERROR_TRANSFER_UNKNOWN_REESTIMATE,
+                    unknown=", ".join(unknown),
+                    batch_effects=", ".join(be_dims),
+                )
+            )
+
+        # Decide what batch effects to keep from the pretrained mdel and what to 
+        # re-estimate from the adaptation data.
+        if self.fixed_effect:
+            pretrained_dims = [
+                d for d in be_dims if d in self.be_maps and d not in reestimate
+            ]
+        # If no fixed_effect in pretrained model, there are no pretrained b.e. estimates.
+        # So re-estimate all
+        else: 
+            Output.print(Messages.BLR_TRANSFER_REESTIMATES_ALL)
+            pretrained_dims = []
+        pretrained_be, new_be = self._split_pretrained_and_new_batch_effects(
+            be, be_maps, pretrained_dims
         )
-        synth_be = xr.DataArray(
-            synth_be,
-            dims=("observations", "batch_effect_dims"),
-            coords=(X.observations, list(self.be_maps.keys())),
+        combinations_to_correct = list(
+            self._iter_combinations_to_correct(new_be, be_maps)
         )
 
-        # Get predictive mean and variance
-        synth_ys, synth_s2 = self.ys_s2(X.values, synth_be)
+        # With 1 subject the scale is 0 and the Z-scores are infinite
+        too_small = [
+            batch_combination_to_text(
+                {d: c for d, c in t.items() if c != KEEP_PRETRAINED_BATCH_EFFECT},
+                be_maps,
+            )
+            + f" (n={int(mask.sum())})"
+            for t, mask in combinations_to_correct
+            if mask.sum() < MIN_TRANSFER_SUBJECTS
+        ]
+        if too_small:
+            raise ValueError(
+                Output.error(
+                    Errors.ERROR_BLR_TRANSFER_TOO_FEW_SUBJECTS,
+                    min_subjects=MIN_TRANSFER_SUBJECTS,
+                    batch_effects="; ".join(too_small),
+                )
+            )
+
+        # Pretrained prediction, with pretrained estimates for known levels
+        pretrained_ys, pretrained_s2 = self.ys_s2(X.values, pretrained_be)
 
         if self.warp:
             y = self.warp.f(Y.values, self.gamma)
@@ -526,22 +621,22 @@ class BLR(RegressionModel):
         transfered_model = copy.deepcopy(self)
         transfered_model.correction_coefficients = {}
         transfered_model.transfered_be_maps = be_maps
+        transfered_model.pretrained_batch_effects = pretrained_dims
 
-        for t, mask in self.be_idx_gen(be, be_maps):
-            # The predicted centiles do not align with the data, so we need to correct them
-            # First we correct the mean
-            # We compute the residuals and add the difference to the predicted mean
-            residuals = y[mask] - synth_ys[mask]
+        # The pretrained model centiles do not align with our data: correct 
+        # each new combination of batch effects by a vertical offset and a scale 
+        for t, mask in combinations_to_correct:
+            # Correct the mean
+            residuals = y[mask] - pretrained_ys[mask]
             residual_mean = np.mean(residuals)
-            corrected_mean = synth_ys[mask] + residual_mean
+            corrected_mean = pretrained_ys[mask] + residual_mean
 
-            # Then we correct the variance
-            # The predicted average std is:
-            pred_avg_std = np.mean(np.sqrt(synth_s2[mask]))
-            # The actual average std is:
-            real_avg_std = np.mean(np.std(y[mask] - corrected_mean))
-            # So the predicted average std has to be corrected with a factor of:
+            # Correct the variance
+            pred_avg_std = np.mean(np.sqrt(pretrained_s2[mask]))
+            n_subjects = int(mask.sum())
+            real_avg_std = np.std(y[mask] - corrected_mean, ddof=1)
             correction_factor = real_avg_std / pred_avg_std
+            correction_factor *= np.sqrt(1 + 1 / n_subjects)
 
             # We have to save these correction coefficients:
             transfered_model.correction_coefficients[str(tuple(t.values()))] = (
@@ -567,8 +662,8 @@ class BLR(RegressionModel):
             Initialized hyperparameter vector
         """
 
-        if self.hyp0:
-            return self.hyp0
+        if self.hyp0 is not None:
+            return np.asarray(self.hyp0, dtype=float)
 
         if self.models_variance:
             n_beta = self.var_D
@@ -1039,6 +1134,8 @@ class BLR(RegressionModel):
             else:
                 object.__setattr__(self, key, value)
         self.initialize_warp()
+        # The loop above turned this list into an array
+        self.pretrained_batch_effects = [str(d) for d in self.pretrained_batch_effects]
         self.is_from_dict = True
         # Pass version down so basis function migrations are applied.
         self.basis_function_mean = BasisFunction.from_dict(
@@ -1132,6 +1229,102 @@ class BLR(RegressionModel):
     @property
     def has_batch_effect(self) -> bool:
         return self.fixed_effect or self.fixed_effect_var
+
+    def _iter_combinations_to_correct(
+            self,
+            be: xr.DataArray,
+            be_maps: dict[str, dict[str, int]],
+        ) -> Generator[tuple[dict[str, object], np.ndarray]]:
+            """Yield encoded batch-effect combinations and their masks.
+
+            Combinations of only ``KEEP_PRETRAINED_BATCH_EFFECT`` need no correction and
+            are skipped.
+
+            Parameters
+            ----------
+            be : xr.DataArray
+                Encoded batch-effect values for each observation.
+            be_maps : dict[str, dict[str, int]]
+                Mapping from batch-effect labels to encoded integer ids.
+
+            Yields
+            ------
+            tuple[dict[str, object], np.ndarray]
+                Encoded batch-effect combination together with its mask.
+            """
+            # Preserve the DataArray dimension order used by the caller.
+            # eg ['site', 'sex']
+            batch_dims = [str(batch_dim) for batch_dim in be.batch_effect_dims.values]
+
+            # Build the integer batch-effect levels expected by the shared
+            # helper.
+            # eg {'site': [0, 1], 'sex': [0, 1, 2]}
+            unique_batch_effects: dict[str, list[int]] = {}
+
+            # Iterate in the same order used by the batch-effect DataArray.
+            # eg ['site', 'sex']
+            for batch_dim in batch_dims:
+                # Collect the encoded ids for this batch-effect dimension.
+                # eg {'site': [0, 1], 'sex': [0, 1, 2]}
+                unique_batch_effects[batch_dim] = list(be_maps[batch_dim].values()) + [
+                    KEEP_PRETRAINED_BATCH_EFFECT
+                ]
+
+            for combination, mask in iter_batch_combinations(
+                be.values,
+                unique_batch_effects,
+                batch_dims,
+            ):
+                # Skip combinations that have estimated pretrained batch effects
+                if any(
+                    code != KEEP_PRETRAINED_BATCH_EFFECT for code in combination.values()
+                ):
+                    yield combination, mask
+                    
+    def _split_pretrained_and_new_batch_effects(
+        self,
+        be: xr.DataArray,
+        be_maps: dict[str, dict[str, int]],
+        pretrained_dims: list[str],
+    ) -> tuple[np.ndarray, xr.DataArray]:
+        """Split batch effects into pretrained and new levels.
+
+        Known batch effect levels enter the design matrix with their pretrained code and get no
+        correction. New levels are marked in a second array to get a correction.
+
+        Parameters
+        ----------
+        be : xr.DataArray
+            Batch effects, coded with ``be_maps``.
+        be_maps : dict[str, dict[str, int]]
+            Code of each label in ``be``.
+        pretrained_dims : list[str]
+            Batch effects whose known levels keep their pretrained estimate.
+
+        Returns
+        -------
+        tuple[np.ndarray, xr.DataArray]
+            Codes for the pretrained prediction, and codes of the new levels.
+        """
+        pretrained_be = np.tile(
+            np.array([list(v.values())[0] for v in self.be_maps.values()]),
+            (be.shape[0], 1),
+        )
+        new_be = be.values.astype(int)
+        be_dims = [str(d) for d in be.batch_effect_dims.values]
+        train_dims = list(self.be_maps)
+        for dim in pretrained_dims:
+            train_map = {str(k): v for k, v in self.be_maps[dim].items()}
+            # Transfer code -> training code (-1 = new level)
+            to_train = np.full(max(be_maps[dim].values()) + 1, -1)
+            for label, code in be_maps[dim].items():
+                to_train[code] = train_map.get(str(label), -1)
+            col = be_dims.index(dim)
+            train_codes = to_train[new_be[:, col]]
+            known = train_codes >= 0
+            pretrained_be[known, train_dims.index(dim)] = train_codes[known]
+            new_be[known, col] = KEEP_PRETRAINED_BATCH_EFFECT
+        return pretrained_be, be.copy(data=new_be)
 
 
 def default_slope_indices(basis_function: BasisFunction) -> list[int]:

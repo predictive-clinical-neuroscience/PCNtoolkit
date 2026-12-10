@@ -19,11 +19,11 @@ privacy-preserving, since each site adapts the model locally and shares
 only the model parameters, never the raw data. The two, however, play
 different roles:
 
--  Extend allows the model to be extended sequentially: the first site
-   extends it and passes it to the second, which extends it again, and
-   so on across the consortium.
--  On the other hand, a model should not be transferred sequentially but
-   only once.
+- Extend allows the model to be extended sequentially: the first site
+  extends it and passes it to the second, which extends it again, and so
+  on across the consortium.
+- On the other hand, a model should not be transferred sequentially but
+  only once.
 
 Imports
 -------
@@ -31,11 +31,12 @@ Imports
 .. code:: ipython3
 
     import warnings
-    import logging
     
-    
-    import pandas as pd
     import matplotlib.pyplot as plt
+    import pandas as pd
+    import seaborn as sns
+    
+    import pcntoolkit.util.output
     from pcntoolkit import (
         BLR,
         BsplineBasisFunction,
@@ -45,15 +46,19 @@ Imports
         plot_centiles_advanced,
     )
     
-    import pcntoolkit.util.output
-    import seaborn as sns
-    
     sns.set_style("darkgrid")
     
     # Suppress some annoying warnings and logs
     warnings.simplefilter(action="ignore", category=FutureWarning)
     pd.options.mode.chained_assignment = None  # default='warn'
     pcntoolkit.util.output.Output.set_show_messages(False)
+
+
+.. code:: text
+
+    /tmp/ipykernel_2806/55121059.py:21: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
+      pd.options.mode.chained_assignment = None  # default='warn'
+
 
 Load data
 ---------
@@ -71,14 +76,14 @@ smaller datasets with 2 sites
     norm_data: NormData = load_fcon1000()
     
     # Select the white matter hypointensities feature
-    features_to_model = [
-        "WM-hypointensities"
-    ]
+    features_to_model = ["WM-hypointensities"]
     norm_data = norm_data.sel({"response_vars": features_to_model})
     
     # Leave two sites out for doing transfer and extend later
     transfer_sites = ["Milwaukee_b", "Oulu"]
-    transfer_data, fit_data = norm_data.batch_effects_split({"site": transfer_sites}, names=("transfer", "fit"))
+    transfer_data, fit_data = norm_data.batch_effects_split(
+        {"site": transfer_sites}, names=("transfer", "fit")
+    )
     
     # Split into train and test sets
     train, test = fit_data.train_test_split()
@@ -92,18 +97,12 @@ Visualize the data
     feature_to_plot = features_to_model[0]
     datasets = {
         "Fit data": train.merge(test, name="fit"),
-        "Transfer data": transfer_train.merge(
-            transfer_test, name="transfer"
-        ),
+        "Transfer data": transfer_train.merge(transfer_test, name="transfer"),
     }
     
-    fig, axes = plt.subplots(
-        2, 2, figsize=(15, 8)
-    )
+    fig, axes = plt.subplots(2, 2, figsize=(15, 8))
     
-    for i, (name, data) in enumerate(
-        datasets.items()
-    ):
+    for i, (name, data) in enumerate(datasets.items()):
         df = data.to_dataframe()
         # Count plot
         sns.countplot(
@@ -151,6 +150,7 @@ Create BLR model
     template_blr = BLR(
         name="template",
         heteroskedastic=True,
+        fixed_effect=True,
         warp_name="WarpSinhArcsinh",
         basis_function_mean=BsplineBasisFunction(basis_column=0, nknots=5, degree=3),
         basis_function_var=BsplineBasisFunction(basis_column=0, nknots=5, degree=3),
@@ -178,13 +178,9 @@ We first fit a BLR model on the dataset with 21 sites.
 
 .. code:: ipython3
 
-    test = model.fit_predict(train, test);
-    
+    test = model.fit_predict(train, test)
     plot_centiles_advanced(
-        model,
-        scatter_data=train,
-        batch_effects = 'all',
-        show_legend = False
+        model, scatter_data=train, batch_effects="all", show_legend=False
     )
 
 
@@ -221,11 +217,7 @@ the small dataset, we can show how bad such a model would be:
     
     small_model.fit_predict(transfer_train, transfer_test)
     
-    plot_centiles_advanced(
-        small_model,
-        scatter_data=transfer_test,
-        batch_effects='all'
-    )
+    plot_centiles_advanced(small_model, scatter_data=transfer_test, batch_effects="all")
 
 
 
@@ -254,14 +246,15 @@ merges it with the real local data, and refits a full model.
 
 .. code:: ipython3
 
-    extended_model = model.extend_predict(transfer_train, transfer_test);
-    
+    extended_model = model.extend_predict(transfer_train, transfer_test)
     plot_centiles_advanced(
         extended_model,
-        scatter_data=test,
-        batch_effects='all',
-        show_legend = False,
-        covariate_ranges = {"age": (20, 65)} # for comparison reasons: force the x-axis to be the same as the transfer plot
+        scatter_data=transfer_test,
+        batch_effects="all",
+        show_legend=False,
+        covariate_ranges={
+            "age": (20, 65)
+        },  # for comparison reasons: force the x-axis to be the same as the transfer plot
     )
 
 
@@ -287,29 +280,27 @@ example exists
 Transfer
 --------
 
-Transfering looks very similar to extending.
+Transfer looks very similar to extend.But the underlying mathematics is
+very different.
 
-But the underlying mathematics is very different. It adapts a
-pre-trained reference model to new data by re-estimating parameters
-*based on prior information derived from the reference model*.
+Transfer keeps the reference model and only adds a correction for the
+batch effect levels it has not seen.
 
-For this reason, we can *not* use a transfered model to make predictions
-on the original train data and a model is not meant to be transferred
-more than once.
+In comparison to the extend, a model is not meant to be transferred more
+than once.
 
-Another consequence is that a transferred model centiles cover the age
-range present in the data you transferred to (see x-axis range in the
-centiles plot below), not the age range of the reference model.
+Also the centiles of a transferred model cover the age range present in
+the data you transferred to (see x-axis range in the centiles plot
+below), not the age range of the reference model.
 
 .. code:: ipython3
 
-    transfered_model = model.transfer_predict(transfer_train, transfer_test);
-    
+    transfered_model = model.transfer_predict(transfer_train, transfer_test)
     plot_centiles_advanced(
         transfered_model,
-        scatter_data=transfer_test, # note you can not select scatter_data=test as with transfer we lose info about the reference model sites 
-        batch_effects='all',
-        show_legend = False
+        scatter_data=transfer_test,
+        batch_effects="all",
+        show_legend=False,
     )
 
 
@@ -351,14 +342,15 @@ reference point that both methods are trying to approximate.
         outscaler="standardize",
     )
     
-    pooled_model.fit_predict(all_train, all_test);
-    
+    pooled_model.fit_predict(all_train, all_test)
     plot_centiles_advanced(
         pooled_model,
         scatter_data=all_test,
         batch_effects="all",
         show_legend=False,
-        covariate_ranges = {"age": (20, 65)} # for comparison reasons: force the x-axis to be the same as the transfer plot
+        covariate_ranges={
+            "age": (20, 65)
+        },  # for comparison reasons: force the x-axis to be the same as the transfer plot
     );
 
 

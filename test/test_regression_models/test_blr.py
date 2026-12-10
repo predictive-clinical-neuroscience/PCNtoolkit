@@ -1,4 +1,5 @@
 import json
+from typing import Callable
 
 import numpy as np
 import pytest
@@ -12,6 +13,7 @@ from pcntoolkit.regression_model.blr import (
     BLR,
     create_design_matrix,
 )
+from pcntoolkit.regression_model.regression_model import RegressionModel
 from pcntoolkit.util.migration import registry
 from test.fixtures.blr_model_fixtures import *
 from test.fixtures.norm_data_fixtures import *
@@ -117,6 +119,32 @@ def test_forward_backward(
     Y_prime = fitted_blr_model.backward(X, be, Z)
     assert Y_prime.shape == Y.shape
     assert np.allclose(Y_prime, Y)
+
+
+def test_compute_yhat_matches_between_subclass_and_base_class(
+    blr_model_factory,
+    norm_data_from_arrays: NormData,
+    fitted_norm_blr_model: NormativeModel,
+) -> None:
+    """BLR.compute_yhat computes bit-identical yhat as the base-class 
+    RegressionModel.compute_yhat.
+
+    Uses a heteroskedastic, warped, transferred model, so the warp and the
+    transfer corrections are both checked.
+    
+    Introduced in PR #579.
+    """
+    response_var = norm_data_from_arrays.response_vars[0]
+    resp_data = norm_data_from_arrays.sel(response_vars=response_var)
+    X, be, be_maps, Y, _ = fitted_norm_blr_model.extract_data(resp_data)
+    model = blr_model_factory()
+    model.fit(X, be, be_maps, Y)
+    model = model.transfer(X, be, be_maps, Y)
+    assert model.transfered and model.warp is not None
+    new = model.compute_yhat(resp_data, response_var, X, be)
+    old = RegressionModel.compute_yhat(model, resp_data, response_var, X, be)
+    # Yhat's have zero tolerance (they are bit-identical) 
+    np.testing.assert_array_equal(new, old)
 
 
 def test_parse_hyps(norm_data_from_arrays: NormData):
@@ -243,3 +271,12 @@ def test_migration_loads_model_when_slopes_are_off() -> None:
     # Pretend the model was saved with v1.3.0 so that the migration logic for pre-1.4.0
     # models is triggered.
     registry.migrate("BLR", d, version="1.3.0")
+
+
+def test_init_hyp_accepts_array_hyp0(blr_model_factory: Callable) -> None:
+    """init_hyp() must accept hyp0 as np.ndarray, the type the docstring
+    declares. Regression test for #557."""
+    blr_model = blr_model_factory(hyp0=np.array([0.0, 0.0]))
+    hyp0 = blr_model.init_hyp()
+    assert isinstance(hyp0, np.ndarray)
+    assert hyp0.shape == (2,)
