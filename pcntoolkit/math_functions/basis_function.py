@@ -448,6 +448,15 @@ class CompositeBasisFunction(BasisFunction):
 
     def fit(self, X: np.ndarray) -> None:
         X = self._validate_input(X)
+        covered = {p.basis_column for p in self.parts}
+        if not self.include_untransformed and len(covered) < X.shape[1]:
+            warnings.warn(
+                "Some covariates have no basis part and are not used. Set "
+                "include_untransformed=True to copy them unchanged (the "
+                "behaviour before v1.4.1).",
+                UserWarning,
+                stacklevel=2,
+            )
         self.is_fitted = False
         for bf in self.parts:
             basis_column = bf.basis_column

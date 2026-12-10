@@ -35,7 +35,8 @@ def test_selection_order_interactions_and_dimension(
 def test_default_excludes_unselected_covariates() -> None:
     X = np.arange(12.0).reshape(4, 3)
     basis = CompositeBasisFunction([LinearBasisFunction(1)])
-    basis.fit(X)
+    with pytest.warns(UserWarning, match="Some covariates have no basis part"):
+        basis.fit(X)
     np.testing.assert_array_equal(basis.transform(X), X[:, [1]])
     changed = X.copy()
     changed[:, [0, 2]] += 1000
