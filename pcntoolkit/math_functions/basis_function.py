@@ -547,14 +547,16 @@ class CompositeBasisFunction(BasisFunction):
         if self.include_untransformed:
             if self.n_features_in is None:
                 warnings.warn(
-                    "The input feature count is unknown. Assuming no uncovered "
-                    "columns; the full dimension may be larger once the input "
-                    "width is known.",
+                    "dimension does not count covariates copied by "
+                    "include_untransformed=True yet, because the number of "
+                    "covariates is unknown until fit(). Call fit() first.",
                     UserWarning,
                     stacklevel=2,
                 )
             else:
-                uncovered = self.n_features_in - len({p.basis_column for p in self.parts})
+                uncovered = self.n_features_in - len(
+                    {p.basis_column for p in self.parts}
+                )
         return sum(p.dimension for p in self.parts) + interaction_dimension + uncovered
 
 

@@ -77,7 +77,8 @@ def test_factory_forwards_selection(alias: str, include_untransformed: bool) -> 
 
 @pytest.mark.parametrize("alias", ["Composite", "CompositeBasis"])
 @pytest.mark.parametrize(
-    "version, expected", [("1.3.0", True), ("1.4.0", True), ("1.4.1", False), (None, True)]
+    "version, expected",
+    [("1.3.0", True), ("1.4.0", True), ("1.4.1", False), (None, True)],
 )
 def test_legacy_migration(alias: str, version: str | None, expected: bool) -> None:
     payload = {"basis_function": alias, "parts": [LinearBasisFunction(1).to_dict()]}
@@ -124,7 +125,7 @@ def test_empty_selection_rejected_and_passthrough_supported() -> None:
 
 def test_passthrough_dimension_warns_until_input_width_is_known() -> None:
     basis = CompositeBasisFunction([LinearBasisFunction(0)], include_untransformed=True)
-    with pytest.warns(UserWarning, match="Assuming no uncovered columns"):
+    with pytest.warns(UserWarning, match="number of covariates is unknown"):
         assert basis.dimension == 1
     X = np.arange(12.0).reshape(4, 3)
     basis.fit(X)
