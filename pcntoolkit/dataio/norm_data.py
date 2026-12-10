@@ -1274,15 +1274,14 @@ class NormData(xr.Dataset):
                     "max": float(overall.loc["max", c]),
                 }
 
-    def check_compatibility(data: NormData, other: NormData) -> bool:
-        """Check whether two NormData datasets can be used together.
+    def check_compatibility(self: NormData, other: NormData) -> bool:
+        """Check whether this dataset can be used together with ``other``.
 
         Parameters
         ----------
-        data : NormData
-            Reference dataset. Its name is included in any warning.
         other : NormData
-            Dataset compared against ``data``.
+            Dataset compared against this one. This dataset's name is
+            included in any warning.
 
         Returns
         -------
@@ -1291,46 +1290,46 @@ class NormData(xr.Dataset):
             same batch-effect dimensions. Extra response variables produce a
             warning and do not change the result.
         """
-        data_covariates = data.covariates.values.tolist()
+        self_covariates = self.covariates.values.tolist()
         other_covariates = other.covariates.values.tolist()
-        data_covariate_set = set(data_covariates)
+        self_covariate_set = set(self_covariates)
         other_covariate_set = set(other_covariates)
 
         missing_covariates = [
-            i for i in other_covariates if i not in data_covariate_set
+            i for i in other_covariates if i not in self_covariate_set
         ]
         if len(missing_covariates) > 0:
             Output.warning(
                 Warnings.MISSING_COVARIATES,
-                dataset_name=data.name,
+                dataset_name=self.name,
                 covariates=missing_covariates,
             )
 
-        extra_covariates = [i for i in data_covariates if i not in other_covariate_set]
+        extra_covariates = [i for i in self_covariates if i not in other_covariate_set]
         if len(extra_covariates) > 0:
             Output.warning(
                 Warnings.EXTRA_COVARIATES,
-                dataset_name=data.name,
+                dataset_name=self.name,
                 covariates=extra_covariates,
             )
 
         other_response_var_set = set(other.response_vars.values.tolist())
         extra_response_vars = [
             i
-            for i in data.response_vars.values.tolist()
+            for i in self.response_vars.values.tolist()
             if i not in other_response_var_set
         ]
         if len(extra_response_vars) > 0:
             Output.warning(
                 Warnings.EXTRA_RESPONSE_VARS,
-                dataset_name=data.name,
+                dataset_name=self.name,
                 response_vars=extra_response_vars,
             )
 
         if len(missing_covariates) > 0 or len(extra_covariates) > 0:
             return False
 
-        return data.unique_batch_effects.keys() == other.unique_batch_effects.keys()
+        return self.unique_batch_effects.keys() == other.unique_batch_effects.keys()
 
     def make_compatible(self: NormData, other: NormData):
         """Ensures datasets are compatible by merging the batch effects maps"""
