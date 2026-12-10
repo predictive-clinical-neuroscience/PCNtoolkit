@@ -1275,13 +1275,11 @@ class NormData(xr.Dataset):
                 }
 
     def check_compatibility(self: NormData, other: NormData) -> bool:
-        """Check whether this dataset can be used together with ``other``.
-
+        """Check whether this dataset is compatible with the ``other`` dataset.
         Parameters
         ----------
         other : NormData
-            Dataset compared against this one. This dataset's name is
-            included in any warning.
+            Dataset compared against this one.
 
         Returns
         -------
