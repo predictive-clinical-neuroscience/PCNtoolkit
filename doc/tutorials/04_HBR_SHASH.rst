@@ -164,7 +164,7 @@ parameters yourself, using the ``make_prior`` function.
    ``linear`` parameter to ``True``.
 
    1. If so, you can choose the basis expansion to use for the
-      parameter: BSplineBasisFunction, LinearBasisFunction, or
+      parameter: BsplineBasisFunction, LinearBasisFunction, or
       PolynomialBasisFunction.
    2. Also, determine whether the slope and intercept of the prior have
       a random effect or not. Here’s an example of a linear prior with a
@@ -172,7 +172,7 @@ parameters yourself, using the ``make_prior`` function.
 
 .. code:: python
 
-   mu = make_prior('mu', linear=True, basis_function=BSplineBasisFunction(degree=3, nknots=5), intercept = make_prior('intercept_mu', random=True))
+   mu = make_prior('mu', linear=True, basis_function=BsplineBasisFunction(degree=3, nknots=5), intercept = make_prior('intercept_mu', random=True))
 
 2. If your parameter is not a function of the covariates, you have to
    decide whether the parameter itself has a random effect or not.
