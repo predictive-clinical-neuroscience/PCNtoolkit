@@ -18,6 +18,7 @@ Tutorials
    05_HBR_Beta
    15_HBR_ZINB
    17_HBR_Laplace
+   11_basis_functions
    07_model_comparison
    13_evaluation_metrics
    08_cluster
