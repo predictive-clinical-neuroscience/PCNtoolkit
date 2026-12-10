@@ -12,13 +12,13 @@ Tutorials
    :maxdepth: 1
    :caption: Normative modelling
 
+   11_basis_functions
    02_BLR
    03_HBR_Normal
    04_HBR_SHASH
    05_HBR_Beta
    15_HBR_ZINB
    17_HBR_Laplace
-   11_basis_functions
    07_model_comparison
    13_evaluation_metrics
    08_cluster
