@@ -344,7 +344,7 @@ class CompositeBasisFunction(BasisFunction):
 
     include_untransformed : bool, default=False
         Copy covariates without a part into the output. Models saved before
-        v1.4.0 are migrated to True to preserve their fitted design matrix.
+        v1.4.1 are migrated to True to preserve their fitted design matrix.
 
     Attributes
     ----------

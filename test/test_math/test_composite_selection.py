@@ -52,7 +52,7 @@ def test_fitted_json_roundtrip(include_untransformed: bool) -> None:
     )
     basis.fit(X)
     loaded = BasisFunction.from_dict(
-        json.loads(json.dumps(basis.to_dict())), version="1.4.0"
+        json.loads(json.dumps(basis.to_dict())), version="1.4.1"
     )
     assert loaded.is_fitted
     assert loaded.include_untransformed is include_untransformed
@@ -76,7 +76,7 @@ def test_factory_forwards_selection(alias: str, include_untransformed: bool) -> 
 
 @pytest.mark.parametrize("alias", ["Composite", "CompositeBasis"])
 @pytest.mark.parametrize(
-    "version, expected", [("1.3.0", True), ("1.4.0", False), (None, True)]
+    "version, expected", [("1.3.0", True), ("1.4.0", True), ("1.4.1", False), (None, True)]
 )
 def test_legacy_migration(alias: str, version: str | None, expected: bool) -> None:
     payload = {"basis_function": alias, "parts": [LinearBasisFunction(1).to_dict()]}
