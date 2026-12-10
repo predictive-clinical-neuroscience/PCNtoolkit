@@ -26,7 +26,11 @@ def create_basis_function(
             new_knots = np.array(new_knots)
         return BsplineBasisFunction(basis_column, **kwargs, knots=new_knots)
     elif basis_type in ["Composite", "CompositeBasis"]:
-        parts = [BasisFunction.from_dict(p) for p in kwargs["parts"]]
+        # from_dict passes parts already loaded with the model's version
+        parts = [
+            p if isinstance(p, BasisFunction) else BasisFunction.from_dict(p)
+            for p in kwargs["parts"]
+        ]
         interactions = kwargs.get("interactions", None)
         composite = CompositeBasisFunction(
             parts,
@@ -65,16 +69,7 @@ class BasisFunction(ABC):
         # version down; otherwise they are migrated as if saved with v0.0.0.
         if basis_function_type in ["Composite", "CompositeBasis"]:
             parts = [cls.from_dict(p, version=version) for p in my_dict["parts"]]
-            composite = CompositeBasisFunction(
-                parts,
-                interactions=my_dict.get("interactions"),
-                include_untransformed=my_dict.get("include_untransformed", False),
-            )
-            composite.n_features_in = my_dict.get("n_features_in")
-            composite.is_fitted = my_dict.get(
-                "is_fitted", all(p.is_fitted for p in parts)
-            )
-            return composite
+            my_dict = {**my_dict, "parts": parts}
         return create_basis_function(basis_function_type, **my_dict)
 
     @classmethod
