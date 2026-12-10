@@ -238,7 +238,11 @@ class Errors:
         "Predict data is required for fit_predict without cross-validation"
     )
     ERROR_SUBMITTING_JOB = "Error submitting job {job_id}: {stderr}"
-    ERROR_FAILED_JOBS = "{n_failed} job(s) failed. See the .err files in {log_dir}"
+    ERROR_FAILED_JOBS = (
+        "{n_failed} job(s) failed. See the .err files in {log_dir}. "
+        "Runner state saved to {runner_file}; pass it to Runner.load_from_state, "
+        "then call re_submit_failed_jobs to resubmit the failed jobs"
+    )
     BLR_X_NOT_PROVIDED = "X is not provided"
     ERROR_UNKNOWN_FUNCTION = "Unknown function {func}"
     ERROR_ARGUMENT_SPECIFIED_TWICE = "Argument {key} is specified twice."
