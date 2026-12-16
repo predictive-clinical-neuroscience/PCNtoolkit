@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import warnings
 from abc import ABC, abstractmethod
 
 import numpy as np
@@ -25,12 +26,24 @@ def create_basis_function(
             new_knots = np.array(new_knots)
         return BsplineBasisFunction(basis_column, **kwargs, knots=new_knots)
     elif basis_type in ["Composite", "CompositeBasis"]:
-        parts = [BasisFunction.from_dict(p) for p in kwargs["parts"]]
-        return CompositeBasisFunction(parts)
+        # from_dict passes parts already loaded with the model's version
+        parts = [
+            p if isinstance(p, BasisFunction) else BasisFunction.from_dict(p)
+            for p in kwargs["parts"]
+        ]
+        interactions = kwargs.get("interactions", None)
+        composite = CompositeBasisFunction(
+            parts,
+            interactions=interactions,
+            include_untransformed=kwargs.get("include_untransformed", False),
+        )
+        composite.n_features_in = kwargs.get("n_features_in")
+        composite.is_fitted = kwargs.get("is_fitted", all(p.is_fitted for p in parts))
+        return composite
     elif basis_type in ["fractional_polynomial", "FractionalPolynomialBasisFunction"]:
         return FractionalPolynomialBasisFunction(basis_column, **kwargs)
     else:
-        return LinearBasisFunction(basis_column)
+        return LinearBasisFunction(basis_column, **kwargs)
 
 
 class BasisFunction(ABC):
@@ -56,9 +69,8 @@ class BasisFunction(ABC):
         # version down; otherwise they are migrated as if saved with v0.0.0.
         if basis_function_type in ["Composite", "CompositeBasis"]:
             parts = [cls.from_dict(p, version=version) for p in my_dict["parts"]]
-            return CompositeBasisFunction(parts)
-        basis_function = create_basis_function(basis_function_type, **my_dict)
-        return basis_function
+            my_dict = {**my_dict, "parts": parts}
+        return create_basis_function(basis_function_type, **my_dict)
 
     @classmethod
     def from_args(cls, name: str, args: dict) -> BasisFunction:
@@ -298,51 +310,254 @@ class LinearBasisFunction(BasisFunction):
 
 
 class CompositeBasisFunction(BasisFunction):
-    def __init__(self, parts):
+    """Combine basis functions and optionally construct pairwise interactions.
+
+    An interaction lets the effect of one covariate depend on another,
+    e.g. a different age curve for each sex. ``(0, 1)`` means
+    ``parts[0] x parts[1]``.
+
+    Output columns: first each covariate's basis (in covariate order),
+    then the interaction columns. Covariates with no part are excluded by
+    default. Example with covariates ``[age, sex, x3]``::
+
+        parts=[BsplineBasisFunction(basis_column=0),   # age, 7 columns
+               LinearBasisFunction(basis_column=1)]    # sex, 1 column
+        interactions=[(0, 1)]
+
+        columns 0-6   age B-spline
+        column  7     sex
+        columns 8-14  age B-spline x sex
+
+    Here ``x3`` is excluded. To include it, add
+    ``LinearBasisFunction(basis_column=2)`` to ``parts``. Alternatively,
+    ``include_untransformed=True`` copies every uncovered covariate in its
+    original position, before the interaction columns.
+
+    Parameters
+    ----------
+    parts : list of BasisFunction
+        Each element is a basis function that operates on a specific covariate column.
+    interactions : list of tuple[int, int], optional
+        Pairs of indices into ``parts`` (not covariate columns). For each
+        pair ``(i, j)``, the products of all columns of ``parts[i]`` and
+        ``parts[j]`` are appended to the output. Default: no interactions.
+
+    include_untransformed : bool, default=False
+        Copy covariates without a part into the output. Models saved before
+        v1.4.1 are migrated to True to preserve their fitted design matrix.
+
+    Attributes
+    ----------
+    n_features_in : int or None
+        Number of input covariates, recorded by ``fit``. For a fitted legacy
+        model without this field, the first ``transform`` records the width.
+    is_fitted : bool
+        Whether the composite has been fitted.
+    dimension : int
+        Number of output columns. With ``include_untransformed=True`` and
+        unknown input width, warns and assumes zero uncovered covariates.
+
+    Raises
+    ------
+    ValueError
+        If an interaction is not a pair of integers, or refers to a part
+        index outside ``0`` to ``len(parts) - 1``. Also raised by
+        ``transform`` if called before ``fit``. Also raised for an empty
+        selection, an invalid covariate index, or a changed input width.
+
+    Notes
+    -----
+    Interaction terms are mathematical products of component basis outputs.
+    Linear dependencies in the resulting design matrix are not detected or
+    removed automatically.
+    """
+
+    def __init__(
+        self,
+        parts: list[BasisFunction],
+        interactions: list[tuple[int, int]] | None = None,
+        *,
+        include_untransformed: bool = False,
+    ) -> None:
         super().__init__(basis_column=0)
+        if not parts and not include_untransformed:
+            raise ValueError("Select at least one basis part.")
         self.parts = parts
+        self.include_untransformed = include_untransformed
+        self.n_features_in: int | None = None
+        self.interactions = [] if interactions is None else interactions
+        for pair in self.interactions:
+            # Saved models store pairs as JSON lists, so accept lists too.
+            if not isinstance(pair, (tuple, list)):
+                raise ValueError(
+                    Output.error(
+                        Errors.ERROR_WRONG_TYPE,
+                        name="Each interaction",
+                        expected=(
+                            "two numbers in round brackets inside a list, "
+                            "e.g. interactions=[(0, 1)] or [(0, 1), (0, 2)]"
+                        ),
+                    )
+                )
+            if len(pair) != 2:
+                raise ValueError(
+                    f"Interaction {tuple(pair)} has {len(pair)} indices, but "
+                    "only pairwise interactions (two numbers) such as (0, 1) "
+                    "are supported. "
+                )
+            for k in pair:
+                if isinstance(k, bool) or not isinstance(k, (int, np.integer)):
+                    raise ValueError(
+                        Output.error(
+                            Errors.ERROR_WRONG_TYPE,
+                            name=f"Each part number in interaction {tuple(pair)}",
+                            expected="an integer",
+                        )
+                    )
+            for k in pair:
+                # Reject negatives too: Python would read -1 as the last part.
+                if not 0 <= k < len(parts):
+                    raise ValueError(
+                        f"Interaction {tuple(pair)} refers to part {k}, but "
+                        f"valid part indices are 0 to {len(parts) - 1}."
+                    )
 
-    def _fit(self, data, i):
+    def _fit(self, data: np.ndarray) -> None:
         pass
 
-    def _transform(self, data, i):
-        pass
+    def _transform(self, data: np.ndarray) -> np.ndarray:
+        raise NotImplementedError("Use CompositeBasisFunction.transform instead.")
 
-    def fit(self, X):
-        if len(X.shape) == 1:
+    def _validate_input(self, X: np.ndarray) -> np.ndarray:
+        if X.ndim == 1:
             X = X[:, None]
+        if X.ndim != 2 or X.shape[1] == 0:
+            raise ValueError("X must contain one or more covariate columns.")
+        for bf in self.parts:
+            column = bf.basis_column
+            if (
+                isinstance(column, (bool, np.bool_))
+                or not isinstance(column, (int, np.integer))
+                or not 0 <= column < X.shape[1]
+            ):
+                raise ValueError(
+                    f"basis_column must be an integer between 0 and "
+                    f"{X.shape[1] - 1}; got {column!r}."
+                )
+        return X
+
+    def fit(self, X: np.ndarray) -> None:
+        X = self._validate_input(X)
+        covered = {p.basis_column for p in self.parts}
+        if not self.include_untransformed and len(covered) < X.shape[1]:
+            warnings.warn(
+                "Some covariates have no basis part and are not used. Set "
+                "include_untransformed=True to copy them unchanged (the "
+                "behaviour before v1.4.1).",
+                UserWarning,
+                stacklevel=2,
+            )
+        self.is_fitted = False
         for bf in self.parts:
             basis_column = bf.basis_column
             bf.basis_column = 0
-            bf.fit(X[:, basis_column])
-            bf.basis_column = basis_column
+            try:
+                bf.fit(X[:, basis_column])
+            finally:
+                bf.basis_column = basis_column
+        self.n_features_in = X.shape[1]
         self.is_fitted = True
 
-    def transform(self, X):
-        if len(X.shape) == 1:
-            X = X[:, None]
+    def transform(self, X: np.ndarray) -> np.ndarray:
+        """Transform input covariates using the fitted basis parts.
+
+        Parameters
+        ----------
+        X : np.ndarray
+            Input covariates in the same column order as during fitting.
+            Column order is not validated.
+
+        Returns
+        -------
+        np.ndarray
+            Basis expansions, optional copied covariates, and interactions.
+        """
+        if not self.is_fitted:
+            raise ValueError(Output.error(Errors.ERROR_BASIS_FUNCTION_NOT_FITTED))
+        X = self._validate_input(X)
+        if self.n_features_in is not None and X.shape[1] != self.n_features_in:
+            raise ValueError(
+                f"X has {X.shape[1]} columns; expected {self.n_features_in} "
+                "columns, as during fit."
+            )
+
         mats = []
+        part_mats = [None] * len(self.parts)
+
         for c in range(X.shape[1]):
             transformed = False
-            for bf in self.parts:
+
+            for part_idx, bf in enumerate(self.parts):
                 if bf.basis_column == c:
                     bf.basis_column = 0
-                    mats.append(bf.transform(X[:, c]))
-                    bf.basis_column = c
-                    transformed = True
-            if not transformed:
-                mats.append(X[:, c])
-        return np.concatenate(mats, axis=1)
+                    try:
+                        mat = bf.transform(X[:, c])
+                    finally:
+                        bf.basis_column = c
 
-    def to_dict(self):
+                    mats.append(mat)
+                    part_mats[part_idx] = mat
+                    transformed = True
+
+            if not transformed and self.include_untransformed:
+                mats.append(X[:, c][:, None])
+
+        for i, j in self.interactions:
+            left = part_mats[i]
+            right = part_mats[j]
+
+            interaction = (left[:, :, None] * right[:, None, :]).reshape(X.shape[0], -1)
+
+            mats.append(interaction)
+
+        result = np.concatenate(mats, axis=1)
+        # Legacy composites saved fitted parts but no input width. The first
+        # transform records that width without refitting their spline knots.
+        self.n_features_in = X.shape[1]
+        return result
+
+    def to_dict(self) -> dict:
         return {
             "basis_function": "CompositeBasis",
             "parts": [bf.to_dict() for bf in self.parts],
+            "interactions": self.interactions,
+            "include_untransformed": self.include_untransformed,
+            "n_features_in": self.n_features_in,
+            "is_fitted": self.is_fitted,
         }
 
     @property
-    def dimension(self):
-        return sum([p.dimension for p in self.parts])
+    def dimension(self) -> int:
+        interaction_dimension = sum(
+            self.parts[i].dimension * self.parts[j].dimension
+            for i, j in self.interactions
+        )
+
+        uncovered = 0
+        if self.include_untransformed:
+            if self.n_features_in is None:
+                warnings.warn(
+                    "dimension does not count covariates copied by "
+                    "include_untransformed=True yet, because the number of "
+                    "covariates is unknown until fit(). Call fit() first.",
+                    UserWarning,
+                    stacklevel=2,
+                )
+            else:
+                uncovered = self.n_features_in - len(
+                    {p.basis_column for p in self.parts}
+                )
+        return sum(p.dimension for p in self.parts) + interaction_dimension + uncovered
 
 
 class FractionalPolynomialBasisFunction(BasisFunction):

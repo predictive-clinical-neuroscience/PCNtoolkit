@@ -4,9 +4,15 @@ import inspect
 import json
 import logging
 
+import numpy as np
+import pymc as pm
 import pytest
+import xarray as xr
 
-from pcntoolkit.math_functions.likelihood import NormalLikelihood
+from pcntoolkit.math_functions.likelihood import (
+    NormalLikelihood,
+    get_default_normal_likelihood,
+)
 from pcntoolkit.math_functions.prior import (
     CenteredRandomPrior,
     LinearPrior,
@@ -17,6 +23,7 @@ from pcntoolkit.math_functions.prior import (
 )
 from pcntoolkit.regression_model.hbr import (  # noqa: F401, F403
     HBR,
+    MCMC,
 )
 from test.fixtures.data_fixtures import *  # noqa: F401, F403
 from test.fixtures.hbr_model_fixtures import *  # noqa: F401, F403
@@ -82,9 +89,9 @@ The tests cover:
 def test_hbr_to_and_from_dict_and_args(sample_args, args):
     # Testing from args first
     hbr = HBR.from_args("test_name", sample_args | args)
-    assert hbr.draws == sample_args.get("draws")
-    assert hbr.tune == sample_args.get("tune")
-    assert hbr.cores == sample_args.get("cores")
+    assert hbr.inference_method.draws == sample_args.get("draws")
+    assert hbr.inference_method.tune == sample_args.get("tune")
+    assert hbr.inference_method.cores == sample_args.get("cores")
     assert isinstance(hbr.likelihood, NormalLikelihood)
     if args.get("linear_mu", False):
         assert isinstance(hbr.likelihood.mu, LinearPrior)
@@ -101,29 +108,41 @@ def test_hbr_to_and_from_dict_and_args(sample_args, args):
 
     # Testing to_dict
     hbr_dict = hbr.to_dict()
-    assert hbr_dict["draws"] == sample_args.get("draws")
-    assert hbr_dict["tune"] == sample_args.get("tune")
-    assert hbr_dict["cores"] == sample_args.get("cores")
+    assert hbr_dict["inference_method"]["draws"] == sample_args.get("draws")
+    assert hbr_dict["inference_method"]["tune"] == sample_args.get("tune")
+    assert hbr_dict["inference_method"]["cores"] == sample_args.get("cores")
     assert hbr_dict["likelihood"]["name"] == "Normal"
-    assert args.get("linear_mu", False) == (hbr_dict["likelihood"]["mu"]["type"] == "LinearPrior")
+    assert args.get("linear_mu", False) == (
+        hbr_dict["likelihood"]["mu"]["type"] == "LinearPrior"
+    )
     if args.get("linear_mu", False):
         assert hbr_dict["likelihood"]["mu"]["type"] == "LinearPrior"
         # A centered random effect serializes under its own type name.
-        expected_slope_type = "CenteredRandomPrior" if args.get("centered_slope_mu", False) else "RandomPrior"
-        expected_intercept_type = "CenteredRandomPrior" if args.get("centered_intercept_mu", False) else "RandomPrior"
-        assert (hbr_dict["likelihood"]["mu"]["slope"]["type"] == expected_slope_type) == args.get("random_slope_mu", False)
-        assert (hbr_dict["likelihood"]["mu"]["intercept"]["type"] == expected_intercept_type) == args.get(
-            "random_intercept_mu", False
+        expected_slope_type = (
+            "CenteredRandomPrior"
+            if args.get("centered_slope_mu", False)
+            else "RandomPrior"
         )
+        expected_intercept_type = (
+            "CenteredRandomPrior"
+            if args.get("centered_intercept_mu", False)
+            else "RandomPrior"
+        )
+        assert (
+            hbr_dict["likelihood"]["mu"]["slope"]["type"] == expected_slope_type
+        ) == args.get("random_slope_mu", False)
+        assert (
+            hbr_dict["likelihood"]["mu"]["intercept"]["type"] == expected_intercept_type
+        ) == args.get("random_intercept_mu", False)
     assert hbr.is_from_dict
     assert hbr_dict["likelihood"]["sigma"]["type"] == "LinearPrior"
 
     # Testing from_dict
     del hbr
     hbr = HBR.from_dict(hbr_dict)
-    assert hbr.draws == sample_args.get("draws")
-    assert hbr.tune == sample_args.get("tune")
-    assert hbr.cores == sample_args.get("cores")
+    assert hbr.inference_method.draws == sample_args.get("draws")
+    assert hbr.inference_method.tune == sample_args.get("tune")
+    assert hbr.inference_method.cores == sample_args.get("cores")
     assert isinstance(hbr.likelihood, NormalLikelihood)
     if args.get("linear_mu", False):
         assert isinstance(hbr.likelihood.mu, LinearPrior)
@@ -140,19 +159,25 @@ def test_hbr_to_and_from_dict_and_args(sample_args, args):
 
 
 @pytest.fixture(scope="module")
-def extract_data(fitted_norm_hbr_model: NormativeModel, norm_data_from_arrays: NormData):
+def extract_data(
+    fitted_norm_hbr_model: NormativeModel, norm_data_from_arrays: NormData
+):
     fitted_norm_hbr_model.saveplots = False
     fitted_norm_hbr_model.saveresults = True
     fitted_norm_hbr_model.savemodel = False
     fitted_norm_hbr_model.evaluate_model = True
-    fitted_norm_hbr_model.save_dir = os.path.join(gettempdir(), "pcntoolkit_tests", "save_load_test", "hbr", "results")
+    fitted_norm_hbr_model.save_dir = os.path.join(
+        gettempdir(), "pcntoolkit_tests", "save_load_test", "hbr", "results"
+    )
     if os.path.exists(fitted_norm_hbr_model.save_dir):
         shutil.rmtree(fitted_norm_hbr_model.save_dir)
     os.makedirs(fitted_norm_hbr_model.save_dir, exist_ok=True)
     fitted_norm_hbr_model.predict(norm_data_from_arrays)
     responsevar = fitted_norm_hbr_model.response_vars[0]
     resp_model: HBR = fitted_norm_hbr_model[responsevar]  # type: ignore
-    return resp_model.pymc_model, *fitted_norm_hbr_model.extract_data(norm_data_from_arrays.sel(response_vars=responsevar))[:-1]
+    return resp_model.pymc_model, *fitted_norm_hbr_model.extract_data(
+        norm_data_from_arrays.sel(response_vars=responsevar)
+    )[:-1]
 
 
 def test_normal_fixed_prior(extract_data):
@@ -186,7 +211,9 @@ def test_random_prior(extract_data):
 
 
 def test_random_prior_with_covariate_dim(extract_data):
-    prior: RandomPrior = make_prior("test_random3", random=True, dims=("mu_covariates",))  # type: ignore
+    prior: RandomPrior = make_prior(
+        "test_random3", random=True, dims=("mu_covariates",)
+    )  # type: ignore
     samples = prior.compile(*extract_data)
     assert prior.name == "test_random3"
     assert len(samples.shape.eval()) == 2
@@ -195,7 +222,7 @@ def test_random_prior_with_covariate_dim(extract_data):
 
 
 def test_centered_random_prior_compiles_centered(extract_data):
-    """Test that offests are not a Deterministic (eg that offsets are not equal to 
+    """Test that offests are not a Deterministic (eg that offsets are not equal to
     normalised_offets*site_scale) and that there is no normalized_offsets exists"""
     model = extract_data[0]
     prior: CenteredRandomPrior = make_prior(name="mu13", random=True, centered=True)  # type: ignore
@@ -206,7 +233,7 @@ def test_centered_random_prior_compiles_centered(extract_data):
     for be_i in model.coords["batch_effect_dims"]:
         assert f"{be_i}_offset_mu13" in free_rvs
         assert f"{be_i}_offset_mu13" not in deterministics
-        # The unit-scale draw (normalized_{be}_offset_mu13) belongs to the non-centered 
+        # The unit-scale draw (normalized_{be}_offset_mu13) belongs to the non-centered
         # form only.
         assert f"normalized_{be_i}_offset_mu13" not in free_rvs
 
@@ -214,7 +241,7 @@ def test_centered_random_prior_compiles_centered(extract_data):
 
 
 def test_random_prior_compiles_non_centered(extract_data):
-    """Test that offests are Deterministic (eg that offsets are equal to 
+    """Test that offests are Deterministic (eg that offsets are equal to
     normalised_offets*site_scale) and that there is a normalized_offsets parameter"""
     model = extract_data[0]
     prior: RandomPrior = make_prior(name="mu14", random=True)  # type: ignore
@@ -265,7 +292,9 @@ def test_linear_prior_with_random_intercept(extract_data):
 def test_linear_prior_with_random_intercept_and_slope(extract_data):
     intercept: RandomPrior = make_prior("test_intercept", random=True)  # type: ignore
     slope: RandomPrior = make_prior("test_slope", random=True)  # type: ignore
-    prior: LinearPrior = make_prior("test_linear4", linear=True, intercept=intercept, slope=slope)  # type: ignore
+    prior: LinearPrior = make_prior(
+        "test_linear4", linear=True, intercept=intercept, slope=slope
+    )  # type: ignore
     samples = prior.compile(*extract_data)
     assert len(samples.shape.eval()) == 1
     assert samples.shape.eval()[0] == len(extract_data[0].coords["observations"])
@@ -359,7 +388,9 @@ def test_prior_from_args_random_with_covariate_dim(extract_data):
         f"intercept_{my_new_prior_name}": None,
         f"slope_{my_new_prior_name}": None,
     }
-    mu: RandomPrior = prior_from_args(my_new_prior_name, prior_dict, dims=("mu_covariates",))  # type: ignore
+    mu: RandomPrior = prior_from_args(
+        my_new_prior_name, prior_dict, dims=("mu_covariates",)
+    )  # type: ignore
     samples = mu.compile(*extract_data)
     assert mu.name == my_new_prior_name
     assert mu.dims == ("mu_covariates",)
@@ -559,3 +590,79 @@ def test_to_dict(extract_data):
 
     # Check if json.dumps does not throw an error
     json.dumps(my_dict)
+
+
+def test_init_should_useLikelihood_when_givenAsSecondPositionalArg() -> None:
+    """
+    Arrange: a likelihood object.
+    Act: create HBR("name", likelihood), the v1.4.0 call style.
+    Assert: HBR uses that likelihood and is not marked as fitted.
+
+    Regression test: the likelihood used to land in is_fitted, and HBR
+    silently fell back to the default Normal likelihood.
+    """
+    likelihood = get_default_normal_likelihood()
+
+    model = HBR("test_hbr", likelihood)
+
+    assert model.likelihood is likelihood
+    assert model.is_fitted is False
+
+
+def test_init_should_useMCMC_when_noInferenceMethodGiven() -> None:
+    """
+    Arrange: nothing.
+    Act: create HBR without an inference_method.
+    Assert: HBR falls back to MCMC.
+    """
+    model = HBR("test_hbr")
+
+    assert isinstance(model.inference_method, MCMC)
+
+
+def test_elemwise_logp_should_integrateToOne_when_givenOneSubject(
+    train_and_save_hbr_model: NormativeModel, norm_data_from_arrays: NormData
+) -> None:
+    """
+    Arrange: one subject, repeated with many different response values.
+    Act: compute the log density of every response value.
+    Assert: the density integrates to 1, the log density is finite for outliers,
+    and it is never below the mean log density over the posterior draws.
+
+    Regression test for #600: logp used to be that mean, so the density of one
+    subject integrated to less than 1 and MLL and MSLL were too high.
+
+    Parameters
+    ----------
+    train_and_save_hbr_model : NormativeModel
+        Fitted and saved HBR model.
+    norm_data_from_arrays : NormData
+        Data the model was fitted on.
+    """
+    # Load a fresh model: other tests add variables to the shared PyMC model
+    model = NormativeModel.load(train_and_save_hbr_model.save_dir)
+    data = norm_data_from_arrays.copy(deep=True)
+    responsevar = model.response_vars[0]
+    hbr: HBR = model[responsevar]  # type: ignore
+    model.preprocess(data)
+    X, be, *_ = model.extract_data(data.sel(response_vars=responsevar))
+    grid = np.linspace(-50.0, 50.0, 2001)
+    Y = xr.DataArray(np.append(grid, [-1000.0, 1000.0]), dims="observations")
+    Y = Y.assign_coords(observations=np.arange(Y.size))
+    first = np.zeros(Y.size, dtype=int)
+    X = X.isel(observations=first).assign_coords(observations=Y.observations)
+    be = be.isel(observations=first).assign_coords(observations=Y.observations)
+
+    logp = hbr.elemwise_logp(X, be, Y).values
+
+    with hbr.pymc_model:
+        draws = pm.compute_log_likelihood(
+            hbr.idata,
+            var_names=["Yhat"],
+            extend_inferencedata=False,
+            progressbar=False,
+        )
+    mean_logp = draws["Yhat"].mean(("chain", "draw")).values
+    assert np.trapezoid(np.exp(logp[:-2]), grid) == pytest.approx(1.0, abs=1e-3)
+    assert np.isfinite(logp).all()
+    assert (logp >= mean_logp - 1e-8 * np.abs(mean_logp)).all()

@@ -12,14 +12,18 @@ implement the abstract methods.
 
 from __future__ import annotations
 
-import importlib.metadata
 from abc import ABC, abstractmethod
 
 import numpy as np
 import xarray as xr
-
-from pcntoolkit.util.output import Messages, Output
 from scipy.stats.distributions import norm
+
+from pcntoolkit.util.migration import ptk_version
+from pcntoolkit.util.output import Messages, Output
+
+# Z grid that compute_yhat averages backward() over.
+YHAT_N_Z = 200
+YHAT_Z_MAX = 4.0
 
 
 class RegressionModel(ABC):
@@ -76,16 +80,26 @@ class RegressionModel(ABC):
         self._name = name
 
     @abstractmethod
-    def fit(self, X: xr.DataArray, be: xr.DataArray, be_maps: dict[str, dict[str, int]], Y: xr.DataArray) -> None:
+    def fit(
+        self,
+        X: xr.DataArray,
+        be: xr.DataArray,
+        be_maps: dict[str, dict[str, int]],
+        Y: xr.DataArray,
+    ) -> None:
         """
         Fit the model to the data.
 
         Parameters
         ----------
-        X: xr.DataArray containing covariates
-        be: xr.DataArray containing batch effects
-        be_maps: dictionary of dictionaries mapping batch effect to indices
-        Y: xr.DataArray containing covariates
+        X : xr.DataArray
+            Covariate data.
+        be : xr.DataArray
+            Batch effect data.
+        be_maps : dict[str, dict[str, int]]
+            Maps each batch effect level to an integer index.
+        Y : xr.DataArray
+            Response variable data.
 
         Returns
         -------
@@ -94,14 +108,19 @@ class RegressionModel(ABC):
         pass
 
     @abstractmethod
-    def forward(self, X: xr.DataArray, be: xr.DataArray, Y: xr.DataArray) -> xr.DataArray:
+    def forward(
+        self, X: xr.DataArray, be: xr.DataArray, Y: xr.DataArray
+    ) -> xr.DataArray:
         """Compute Z-scores for provided Y values
 
         Parameters
         ----------
-        X: xr.DataArray containing covariates
-        be: xr.DataArray containing batch effects
-        Y: xr.DataArray containing covariates
+        X : xr.DataArray
+            Covariate data.
+        be : xr.DataArray
+            Batch effect data.
+        Y : xr.DataArray
+            Response variable data.
 
         Returns
         -------
@@ -111,14 +130,19 @@ class RegressionModel(ABC):
         pass
 
     @abstractmethod
-    def backward(self, X: xr.DataArray, be: xr.DataArray, Z: xr.DataArray) -> xr.DataArray:
+    def backward(
+        self, X: xr.DataArray, be: xr.DataArray, Z: xr.DataArray
+    ) -> xr.DataArray:
         """Compute points in feature space for given z-scores
 
         Parameters
         ----------
-        X: xr.DataArray containing covariates
-        be: xr.DataArray containing batch effects
-        Y: xr.DataArray containing covariates
+        X : xr.DataArray
+            Covariate data.
+        be : xr.DataArray
+            Batch effect data.
+        Z : xr.DataArray
+            Z-scores to convert back to response variable values.
 
         Returns
         -------
@@ -127,20 +151,32 @@ class RegressionModel(ABC):
         """
 
     @abstractmethod
-    def elemwise_logp(self, X: xr.DataArray, be: xr.DataArray, Y: xr.DataArray) -> xr.DataArray:
+    def elemwise_logp(
+        self, X: xr.DataArray, be: xr.DataArray, Y: xr.DataArray
+    ) -> xr.DataArray:
         """Compute the log-probability of the data under the model."""
         pass
 
     @abstractmethod
-    def transfer(self, X: xr.DataArray, be: xr.DataArray, be_maps: dict[str, dict[str, int]], Y: xr.DataArray) -> RegressionModel:
+    def transfer(
+        self,
+        X: xr.DataArray,
+        be: xr.DataArray,
+        be_maps: dict[str, dict[str, int]],
+        Y: xr.DataArray,
+    ) -> RegressionModel:
         """Transfer the model to a new dataset.
 
         Parameters
         ----------
-        X: xr.DataArray containing covariates
-        be: xr.DataArray containing batch effects
-        be_maps: dictionary of dictionaries mapping batch effect to indices
-        Y: xr.DataArray containing covariates
+        X : xr.DataArray
+            Covariate data.
+        be : xr.DataArray
+            Batch effect data.
+        be_maps : dict[str, dict[str, int]]
+            Maps each batch effect level to an integer index.
+        Y : xr.DataArray
+            Response variable data.
 
         Returns
         -------
@@ -164,13 +200,12 @@ class RegressionModel(ABC):
         my_dict["is_fitted"] = self.is_fitted
         my_dict["is_from_dict"] = self.is_from_dict
         my_dict["transfered"] = self.transfered
-        my_dict["ptk_version"] = importlib.metadata.version("pcntoolkit")
+        my_dict["ptk_version"] = ptk_version()
         return my_dict
 
     def compute_yhat(self, data, responsevar, X, be):
-        n_importance_samples = 200
-        Z_space = np.linspace(-4, 4, n_importance_samples)
-        Y_space = np.zeros((data.X.shape[0], n_importance_samples))
+        Z_space = np.linspace(-YHAT_Z_MAX, YHAT_Z_MAX, YHAT_N_Z)
+        Y_space = np.zeros((data.X.shape[0], YHAT_N_Z))
         Output.print(Messages.COMPUTING_YHAT_MODEL, model_name=responsevar)
         Z = xr.DataArray(np.zeros(data.X.shape[0]), dims=("observations",))
         for i, s in enumerate(Z_space):

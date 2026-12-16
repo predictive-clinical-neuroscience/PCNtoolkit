@@ -6,15 +6,16 @@ from __future__ import annotations
 
 import copy
 import glob
-import importlib.metadata
 import json
 import os
-from typing import List, Optional, Tuple, Union
+import uuid
+from typing import Any, List, Optional, Tuple, Union
 
 import numpy as np
 import scipy.stats as stats
 import xarray as xr
 
+from pcntoolkit.dataio.fileio import to_json_with_one_line_lists
 from pcntoolkit.dataio.norm_data import NormData
 from pcntoolkit.math_functions.likelihood import ZeroInflatedNegativeBinomialLikelihood
 from pcntoolkit.math_functions.scaler import Scaler
@@ -23,11 +24,17 @@ from pcntoolkit.math_functions.scaler import Scaler
 from pcntoolkit.regression_model.blr import BLR  # noqa: F401 # type: ignore
 from pcntoolkit.regression_model.hbr import HBR  # noqa: F401 # type: ignore
 from pcntoolkit.regression_model.regression_model import RegressionModel
-from pcntoolkit.regression_model.test_model import TestModel  # noqa: F401 # type: ignore
+from pcntoolkit.regression_model.test_model import (
+    TestModel,  # noqa: F401 # type: ignore
+)
 from pcntoolkit.util.evaluator import Evaluator
-from pcntoolkit.util.migration import check_forward_compatibility
+from pcntoolkit.util.migration import check_forward_compatibility, ptk_version
 from pcntoolkit.util.output import Errors, Messages, Output, Warnings
-from pcntoolkit.util.paths import ensure_dir_exists, get_default_save_dir, get_save_subdirs
+from pcntoolkit.util.paths import (
+    ensure_dir_exists,
+    get_default_save_dir,
+    get_save_subdirs,
+)
 from pcntoolkit.util.plotter import plot_centiles, plot_qq
 
 
@@ -49,8 +56,8 @@ class NormativeModel:
         Whether to save the results.
     saveplots : bool
         Whether to save the plots.
-    save_dir : str
-        Directory to save the model, results, and plots.
+    save_dir : str or None
+        Directory to save the model, results, and plots. Default is None.
     inscaler : str
         Input (X/covariates) scaler to use.
     outscaler: str
@@ -83,7 +90,11 @@ class NormativeModel:
         self.evaluate_model: bool = evaluate_model
         self.saveresults: bool = saveresults
         self.saveplots: bool = saveplots
-        self._save_dir = save_dir if save_dir is not None else get_default_save_dir()
+        if save_dir is None:
+            save_dir = get_default_save_dir()
+            if savemodel or saveresults or saveplots:
+                Output.print(Messages.NO_SAVE_DIR_SPECIFIED, save_dir=save_dir)
+        self._save_dir = save_dir
         self.inscaler: str = inscaler
         self.outscaler: str = outscaler
         self.y_transform: Optional[str] = y_transform
@@ -111,21 +122,24 @@ class NormativeModel:
     def _check_y_stays_integer(self) -> None:
         """
         The ZINB likelihood models integers, so Y must remain non-negative integers.
-        Scaling or transforming Y breaks that. 
-        
+        Scaling or transforming Y breaks that.
+
         Raises
         ------
         ValueError
             If ZINB likelihood is combined with a scaler or transform on Y.
         """
         likelihood = getattr(self.template_regression_model, "likelihood", None)
-        
+
         # If the likelihood is not ZINB, no need to check further.
         if not isinstance(likelihood, ZeroInflatedNegativeBinomialLikelihood):
             return
 
         # Scaler check
-        if self.outscaler not in ("none", "id"): # "id" and "none" both mean no scaling.
+        if self.outscaler not in (
+            "none",
+            "id",
+        ):  # "id" and "none" both mean no scaling.
             raise ValueError(
                 Output.error(Errors.ERROR_ZINB_SCALED_Y, outscaler=self.outscaler)
             )
@@ -220,10 +234,44 @@ class NormativeModel:
         self.predict(predict_data)
         return predict_data
 
-    def transfer(self, transfer_data: NormData, save_dir: str | None = None, **kwargs) -> NormativeModel:
+    def transfer(
+        self,
+        transfer_data: NormData,
+        save_dir: str | None = None,
+        reestimate_batch_effects: list[str] | None = None,
+        **kwargs: Any,
+    ) -> NormativeModel:
+        """Transfer the model to a new dataset.
+
+        Parameters
+        ----------
+        transfer_data : NormData
+            Data to adapt the model to.
+        save_dir : str | None, optional
+            Where to save the transferred model. Default: ``<save_dir>_transfer``.
+        reestimate_batch_effects : list[str] | None, optional
+            BLR only. Batch effects to not keep their pretrained estimate, but to re-estimate from
+            the adaptation data. Default is None, which keeps all pretrained model estimates.
+        **kwargs : Any
+            Passed to the ``transfer`` method of the regression model.
+
+        Returns
+        -------
+        NormativeModel
+            The transferred model.
+
+        Raises
+        ------
+        NotImplementedError
+            If ``reestimate_batch_effects`` is given for a model that is not BLR.
         """
-        Transfers the model to a new dataset.
-        """
+        is_blr = isinstance(self.template_regression_model, BLR)
+        if reestimate_batch_effects is not None:
+            if not is_blr:
+                raise NotImplementedError(
+                    Output.error(Errors.ERROR_TRANSFER_REESTIMATE_NOT_IMPLEMENTED)
+                )
+            kwargs["reestimate_batch_effects"] = reestimate_batch_effects
         new_model = NormativeModel(
             copy.deepcopy(self.template_regression_model),
             savemodel=True,
@@ -243,25 +291,38 @@ class NormativeModel:
         new_model.inscalers = copy.deepcopy(self.inscalers)
         new_model.outscalers = copy.deepcopy(self.outscalers)
 
-        respvar_intersection = list(set(self.response_vars).intersection(transfer_data.response_vars.values))
+        respvar_intersection = list(
+            set(self.response_vars).intersection(transfer_data.response_vars.values)
+        )
         new_model.response_vars = respvar_intersection
 
         new_model.preprocess(transfer_data)
 
         if self.unique_batch_effects is not None:
-            if len(transfer_data.batch_effect_dims) < len(self.batch_effect_dims):
+            missing = [
+                str(be)
+                for be in self.batch_effect_dims
+                if be not in transfer_data.unique_batch_effects
+            ]
+            if missing:
                 Output.warning(
-                    Warnings.TRANSFER_DATA_FEWER_BATCH_EFFECTS
+                    Warnings.TRANSFER_DATA_FEWER_BATCH_EFFECTS,
+                    batch_effects=", ".join(missing),
                 )
         new_model.register_batch_effects(transfer_data)
+        if is_blr and self.unique_batch_effects is not None:
+            self._combine_pretrained_and_new_batch_effects(new_model)
 
         Output.print(Messages.TRANSFERRING_MODELS, n_models=len(respvar_intersection))
         for responsevar in respvar_intersection:
             Output.print(Messages.TRANSFERRING_MODEL, model_name=responsevar)
             resp_transfer_data = transfer_data.sel({"response_vars": responsevar})
             X, be, be_maps, Y, _ = new_model.extract_data(resp_transfer_data)
-            new_model[responsevar] = self[responsevar].transfer(X, be, be_maps, Y, **kwargs)
-            #new_model[responsevar].be_maps = copy.deepcopy(be_maps)
+            # Transfer
+            new_model[responsevar] = self[responsevar].transfer(
+                X, be, be_maps, Y, **kwargs
+            )
+            # new_model[responsevar].be_maps = copy.deepcopy(be_maps)
         new_model.is_fitted = True
         new_model.postprocess(transfer_data)
         if new_model.savemodel:
@@ -270,7 +331,11 @@ class NormativeModel:
         return new_model
 
     def transfer_predict(
-        self, transfer_data: NormData, predict_data: NormData, save_dir: str | None = None, **kwargs
+        self,
+        transfer_data: NormData,
+        predict_data: NormData,
+        save_dir: str | None = None,
+        **kwargs,
     ) -> NormativeModel:
         """
         Transfers the model to a new dataset and predicts the data.
@@ -279,22 +344,36 @@ class NormativeModel:
         new_model.predict(predict_data)
         return new_model
 
-    def extend(self, data: NormData, save_dir: str | None = None, n_synth_samples: int | None = None) -> NormativeModel:
+    def _combine_pretrained_and_new_batch_effects(
+        self, new_model: NormativeModel
+    ) -> None:
+        """Keep the batch effects of both the pretrained and the new dataset.
+
+        So the transferred model can still predict the pretrained sites.
+
+        Parameters
+        ----------
+        new_model : NormativeModel
+            Transferred model, with the batch effects of the new dataset.
+        """
+        for be, levels in new_model.unique_batch_effects.items():
+            for lvl in self.unique_batch_effects.get(be, []):
+                if lvl not in levels:
+                    new_model.batch_effects_maps[be][lvl] = len(levels)
+                    levels.append(lvl)
+
+    def extend(
+        self,
+        data: NormData,
+        save_dir: str | None = None,
+        n_synth_samples: int | None = None,
+    ) -> NormativeModel:
         """
         Extends the model to a new dataset.
         """
-        if self.unique_batch_effects is not None:
-            missing_batch_effects = [
-                batch_effect
-                for batch_effect in self.batch_effect_dims
-                if batch_effect not in data.batch_effect_dims
-            ]
-            if missing_batch_effects:
-                Output.warning(
-                    f"{Warnings.EXTEND_DATA_FEWER_BATCH_EFFECTS} "
-                    f"Missing batch effects: {missing_batch_effects}."
-                )
-        synth = self.synthesize(n_samples=n_synth_samples, covariate_range_per_batch_effect=True)
+        synth = self.synthesize(
+            n_samples=n_synth_samples, covariate_range_per_batch_effect=True
+        )
         self.postprocess(synth)
         self.postprocess(data)
         merged_data = data.merge(synth)
@@ -317,7 +396,11 @@ class NormativeModel:
         return new_model
 
     def extend_predict(
-        self, extend_data: NormData, predict_data: NormData, save_dir: str | None = None, n_synth_samples: int | None = None
+        self,
+        extend_data: NormData,
+        predict_data: NormData,
+        save_dir: str | None = None,
+        n_synth_samples: int | None = None,
     ) -> NormativeModel:
         """
         Extends the model to a new dataset and predicts the data.
@@ -327,7 +410,9 @@ class NormativeModel:
         return new_model
 
     @classmethod
-    def merge(cls, save_dir: str, models: list[Union[NormativeModel, str]]) -> NormativeModel:
+    def merge(
+        cls, save_dir: str, models: list[Union[NormativeModel, str]]
+    ) -> NormativeModel:
         """
         Merges multiple models into a single model.
         """
@@ -352,7 +437,10 @@ class NormativeModel:
         return merged_model
 
     def synthesize(
-        self, data: NormData | None = None, n_samples: int | None = None, covariate_range_per_batch_effect=False
+        self,
+        data: NormData | None = None,
+        n_samples: int | None = None,
+        covariate_range_per_batch_effect=False,
     ) -> NormData:  # type: ignore
         """Synthesize data from the model
 
@@ -373,12 +461,18 @@ class NormativeModel:
             self.check_compatibility(data)
             data = copy.deepcopy(data)
             if n_samples is not None:
-                Output.warning(Warnings.SYNTHESIZE_N_SAMPLES_IGNORED, n_samples=n_samples)
-            n_samples = data.X.shape[0] if data.X is not None else data.batch_effects.shape[0]
+                Output.warning(
+                    Warnings.SYNTHESIZE_N_SAMPLES_IGNORED, n_samples=n_samples
+                )
+            n_samples = (
+                data.X.shape[0] if data.X is not None else data.batch_effects.shape[0]
+            )
             if not hasattr(data, "batch_effects") or data.batch_effects is None:
                 data["batch_effects"] = self.sample_batch_effects(n_samples)  # type: ignore
             if not hasattr(data, "X") or data.X is None:
-                data["X"] = self.sample_covariates(data.batch_effects, covariate_range_per_batch_effect)
+                data["X"] = self.sample_covariates(
+                    data.batch_effects, covariate_range_per_batch_effect
+                )
         else:
             if n_samples is None:
                 n_samples = self.n_fit_observations
@@ -418,7 +512,9 @@ class NormativeModel:
         self.postprocess(data)
         return data
 
-    def harmonize(self, data: NormData, reference_batch_effect: dict[str, str] | None = None) -> NormData:
+    def harmonize(
+        self, data: NormData, reference_batch_effect: dict[str, str] | None = None
+    ) -> NormData:
         """Harmonizes the data to a reference batch effect. Harmonizes to the provided reference batch effect if provided,
         otherwise, harmonizes to the first batch effect alphabetically.
 
@@ -443,14 +539,19 @@ class NormativeModel:
             ref_be_array.loc[{"batch_effect_dims": k}] = v
         ref_be_array = self.map_batch_effects(ref_be_array)
 
-        respvar_intersection = set(self.response_vars).intersection(data.response_vars.values)
+        respvar_intersection = set(self.response_vars).intersection(
+            data.response_vars.values
+        )
         n_vars = len(respvar_intersection)
         Output.print(Messages.HARMONIZING_DATA, n_models=n_vars)
 
         data["Y_harmonized"] = xr.DataArray(
             np.zeros((data.X.shape[0], n_vars)),
             dims=("observations", "response_vars"),
-            coords={"observations": data.observations, "response_vars": data.response_vars},
+            coords={
+                "observations": data.observations,
+                "response_vars": data.response_vars,
+            },
         )
         for responsevar in respvar_intersection:
             Output.print(Messages.HARMONIZING_DATA_MODEL, model_name=responsevar)
@@ -477,8 +578,12 @@ class NormativeModel:
         my_dict = self.to_dict()
         self.set_ensure_save_dirs()
         Output.print(Messages.SAVING_MODEL, save_dir=savepath)
-        with open(os.path.join(modelpath, "normative_model.json"), "w", encoding="utf-8") as f:
+        # Parallel runner jobs all write this file; os.replace makes each write atomic.
+        model_json = os.path.join(modelpath, "normative_model.json")
+        tmp_json = f"{model_json}.{uuid.uuid4().hex}.tmp"
+        with open(tmp_json, "w", encoding="utf-8") as f:
             json.dump(my_dict, f, indent=4)
+        os.replace(tmp_json, model_json)
 
         for responsevar, model in self.regression_models.items():
             regmodel_path = os.path.join(modelpath, responsevar)
@@ -486,8 +591,13 @@ class NormativeModel:
             reg_model_dict = {}
             reg_model_dict["model"] = model.to_dict(regmodel_path)
             reg_model_dict["outscaler"] = self.outscalers[responsevar].to_dict()
-            with open(os.path.join(regmodel_path, "regression_model.json"), "w", encoding="utf-8") as f:
-                json.dump(reg_model_dict, f, indent=4)
+            # Build the text first; json.dump(f) writes many small pieces and is slow.
+            with open(
+                os.path.join(regmodel_path, "regression_model.json"),
+                "w",
+                encoding="utf-8",
+            ) as f:
+                f.write(to_json_with_one_line_lists(reg_model_dict))
 
     @classmethod
     def load(cls, path: str, into: NormativeModel | None = None) -> NormativeModel:
@@ -497,25 +607,43 @@ class NormativeModel:
         Parameters
         ----------
         path : str
-            The path to the normative model.
+            The path to the normative model. A new model uses this path as its
+            ``save_dir``, so ``predict`` writes results inside it, even if the
+            folder was moved after it was saved.
         into : NormBase, optional
             The normative model to load the data into. If None, a new normative model is created.
             This is useful if you want to load a normative model into an existing normative model, for example in the runner.
+
+        Raises
+        ------
+        TypeError
+            If ``path`` is not a string, e.g. None.
+        FileNotFoundError
+            If ``path`` does not exist.
         """
-        assert isinstance(path, str), f"Path must be a string, got {type(path)}"
-        assert os.path.exists(path), f"Path {path} does not exist"
+        if not isinstance(path, str):
+            raise TypeError(
+                Output.error(
+                    Errors.ERROR_LOAD_PATH_NOT_STRING, path_type=type(path).__name__
+                )
+            )
+        if not os.path.exists(path):
+            raise FileNotFoundError(
+                Output.error(Errors.ERROR_LOAD_PATH_NOT_FOUND, path=path)
+            )
         model_path = os.path.join(path, "model", "normative_model.json")
         with open(model_path, mode="r", encoding="utf-8") as f:
             metadata = json.load(f)
 
         # Warn if model was saved with a newer pcntoolkit version.
         norm_version: str = metadata.get("ptk_version", "0.0.0")
-        current_version: str = importlib.metadata.version("pcntoolkit")
+        current_version: str = ptk_version()
         check_forward_compatibility(norm_version, current_version)
 
         savemodel = metadata["savemodel"]
         saveresults = metadata["saveresults"]
-        save_dir = metadata["save_dir"]
+        # Use the load folder, not the stored path, so a moved model still works.
+        save_dir = path
         inscaler = metadata["inscaler"]
         outscaler = metadata["outscaler"]
         saveplots = metadata["saveplots"]
@@ -538,7 +666,9 @@ class NormativeModel:
                     responsevar = reg_model_dict["model"]["name"]
                     response_vars.append(responsevar)
                     regression_model_type = globals()[reg_model_dict["model"]["type"]]
-                    regression_models[responsevar] = regression_model_type.from_dict(reg_model_dict["model"], path)
+                    regression_models[responsevar] = regression_model_type.from_dict(
+                        reg_model_dict["model"], path
+                    )
                     # Use the version stored in the regression model dict so
                     # that the outscaler migration uses the correct version.
                     reg_version: str = reg_model_dict["model"].get(
@@ -579,14 +709,18 @@ class NormativeModel:
 
         if "batch_effects_maps" in metadata:
             self.batch_effects_maps = {
-                be: {v: int(k.split("_")[1]) for k, v in mp.items()} for be, mp in metadata["batch_effects_maps"].items()
+                be: {v: int(k.split("_")[1]) for k, v in mp.items()}
+                for be, mp in metadata["batch_effects_maps"].items()
             }
         if "inverse_batch_effect_counts" in metadata:
             self.batch_effect_counts = {
-                be: {v: int(k.split("_")[1]) for k, v in mp.items()} for be, mp in metadata["inverse_batch_effect_counts"].items()
+                be: {v: int(k.split("_")[1]) for k, v in mp.items()}
+                for be, mp in metadata["inverse_batch_effect_counts"].items()
             }
         if "batch_effect_covariate_ranges" in metadata:
-            self.batch_effect_covariate_ranges = metadata["batch_effect_covariate_ranges"]
+            self.batch_effect_covariate_ranges = metadata[
+                "batch_effect_covariate_ranges"
+            ]
 
         if "unique_batch_effects" in metadata:
             self.unique_batch_effects = metadata["unique_batch_effects"]
@@ -658,7 +792,9 @@ class NormativeModel:
         for responsevar in data.response_vars.to_numpy():
             if (responsevar not in self.outscalers) or overwrite:
                 self.outscalers[responsevar] = Scaler.from_string(self.outscaler)
-                self.outscalers[responsevar].fit(data.Y.sel(response_vars=responsevar).data)
+                self.outscalers[responsevar].fit(
+                    data.Y.sel(response_vars=responsevar).data
+                )
 
         data.scale_forward(self.inscalers, self.outscalers)
 
@@ -671,7 +807,7 @@ class NormativeModel:
             data (NormData): Data to postprocess.
         """
         self.scale_backward(data)
-        # Invert Y to its original space if positivity was enforced during 
+        # Invert Y to its original space if positivity was enforced during
         # preprocessing
         self._invert_y_transform(data)
 
@@ -692,9 +828,9 @@ class NormativeModel:
 
     def _apply_y_transform(self, data: NormData) -> None:
         """
-        Apply the forward response transform (e.g. log1p) to Y-like variables 
+        Apply the forward response transform (e.g. log1p) to Y-like variables
         in the data.
-        
+
         Parameters
         ----------
         data : NormData
@@ -714,13 +850,14 @@ class NormativeModel:
             # Apply log1p transform to the response variable Y
             for var in ["Y"]:
                 if (data[var] < -1).any():
-                    raise ValueError("Cannot apply log1p transform to variable "
-                                     f"'{var}' because it contains values less "
-                                     "than -1."
-                                     )
+                    raise ValueError(
+                        "Cannot apply log1p transform to variable "
+                        f"'{var}' because it contains values less "
+                        "than -1."
+                    )
                 else:
                     data[var] = np.log1p(data[var])
-                    
+
         elif self.y_transform == "log":
             # Apply natural log transform to the response variable Y
             for var in ["Y"]:
@@ -738,7 +875,7 @@ class NormativeModel:
         """
         Apply the inverse response transform (e.g. expm1) to Y-like variables
         in the data.
-        
+
         Parameters
         ----------
         data : NormData
@@ -761,7 +898,7 @@ class NormativeModel:
             for var in ("Y", "centiles", "Yhat", "Y_harmonized"):
                 if var in data.data_vars:
                     data[var] = np.exp(data[var])
-            
+
     def evaluate(self, data: NormData) -> None:
         """
         Evaluates the model performance on the data.
@@ -794,7 +931,9 @@ class NormativeModel:
         assert self.check_compatibility(data), "Data is not compatible with the model!"
 
         self.preprocess(data)
-        respvar_intersection = set(self.response_vars).intersection(data.response_vars.values)
+        respvar_intersection = set(self.response_vars).intersection(
+            data.response_vars.values
+        )
         Output.print(Messages.PREDICTING_MODELS, n_models=len(respvar_intersection))
 
         data["Z"] = xr.DataArray(
@@ -810,12 +949,19 @@ class NormativeModel:
             Output.print(Messages.COMPUTING_ZSCORES_MODEL, model_name=responsevar)
             resp_predict_data = data.sel({"response_vars": responsevar})
             X, be, _, Y, _ = self.extract_data(resp_predict_data)
-            data["Z"].loc[{"response_vars": responsevar}] = self[responsevar].forward(X, be, Y)
+            data["Z"].loc[{"response_vars": responsevar}] = self[responsevar].forward(
+                X, be, Y
+            )
 
         self.postprocess(data)
         return data
 
-    def compute_centiles(self, data: NormData, centiles: Optional[List[float] | np.ndarray] = None, **kwargs) -> NormData:
+    def compute_centiles(
+        self,
+        data: NormData,
+        centiles: Optional[List[float] | np.ndarray] = None,
+        **kwargs,
+    ) -> NormData:
         """
         Computes the centiles for each response variable in the data.
 
@@ -847,14 +993,18 @@ class NormativeModel:
             if not kwargs.get("recompute", False):
                 if all([c in data.centile.values for c in centiles]):
                     Output.warning(
-                        Warnings.CENTILES_ALREADY_COMPUTED_FOR_CENTILES, dataset_name=data.attrs["name"], centiles=centiles
+                        Warnings.CENTILES_ALREADY_COMPUTED_FOR_CENTILES,
+                        dataset_name=data.attrs["name"],
+                        centiles=centiles,
                     )
                     return data
-            del data.coords['centile']
-            del data.dims.mapping['centile']
-            del data['centiles']
+            del data.coords["centile"]
+            del data.dims.mapping["centile"]
+            del data["centiles"]
 
-        respvar_intersection = set(self.response_vars).intersection(data.response_vars.values)
+        respvar_intersection = set(self.response_vars).intersection(
+            data.response_vars.values
+        )
         data["centiles"] = xr.DataArray(
             np.zeros((centiles.shape[0], data.X.shape[0], len(respvar_intersection))),
             dims=("centile", "observations", "response_vars"),
@@ -867,8 +1017,12 @@ class NormativeModel:
             Output.print(Messages.COMPUTING_CENTILES_MODEL, model_name=responsevar)
             X, be, _, _, _ = self.extract_data(resp_predict_data)
             for p, c in zip(ppf, centiles):
-                Z = xr.DataArray(np.full(resp_predict_data.X.shape[0], p), dims=("observations",))
-                data["centiles"].loc[{"response_vars": responsevar, "centile": c}] = self[responsevar].backward(X, be, Z)
+                Z = xr.DataArray(
+                    np.full(resp_predict_data.X.shape[0], p), dims=("observations",)
+                )
+                data["centiles"].loc[{"response_vars": responsevar, "centile": c}] = (
+                    self[responsevar].backward(X, be, Z)
+                )
 
         self.postprocess(data)
         return data
@@ -876,7 +1030,7 @@ class NormativeModel:
     def compute_baseline_logp(self, data: NormData) -> NormData:
         """
         Computes the log-probability of the data under a simple Gaussian model.
-        
+
         The baseline model is a Gaussian with mean and standard deviation
         computed from the scaled Y data. This serves as a baseline model
         to evaluate for example the MSLL (Mean Standardized Log Loss) of our
@@ -895,7 +1049,9 @@ class NormativeModel:
         self.preprocess(data)
 
         # Initialize logp array for a baseline Gaussian model with mean/std of the data
-        respvar_intersection = set(self.response_vars).intersection(data.response_vars.values)
+        respvar_intersection = set(self.response_vars).intersection(
+            data.response_vars.values
+        )
         data["baseline_logp"] = xr.DataArray(
             np.zeros((data.X.shape[0], len(respvar_intersection))),
             dims=("observations", "response_vars"),
@@ -932,7 +1088,9 @@ class NormativeModel:
         """
         baseline_mu = np.mean(y_scaled)
         baseline_sigma = np.std(y_scaled)
-        return -0.5 * np.log(2 * np.pi * baseline_sigma**2) - ((y_scaled - baseline_mu) ** 2) / (2 * baseline_sigma**2)
+        return -0.5 * np.log(2 * np.pi * baseline_sigma**2) - (
+            (y_scaled - baseline_mu) ** 2
+        ) / (2 * baseline_sigma**2)
 
     def compute_logp(self, data: NormData) -> NormData:
         """
@@ -952,7 +1110,9 @@ class NormativeModel:
         self.preprocess(data)
 
         # Initialise logp array with the correct dimensions and coordinates
-        respvar_intersection = set(self.response_vars).intersection(data.response_vars.values)
+        respvar_intersection = set(self.response_vars).intersection(
+            data.response_vars.values
+        )
         data["logp"] = xr.DataArray(
             np.zeros((data.X.shape[0], len(respvar_intersection))),
             dims=("observations", "response_vars"),
@@ -965,7 +1125,9 @@ class NormativeModel:
             resp_predict_data = data.sel({"response_vars": responsevar})
             X, be, _, Y, _ = self.extract_data(resp_predict_data)
             Output.print(Messages.COMPUTING_LOGP_MODEL, model_name=responsevar)
-            data["logp"].loc[{"response_vars": responsevar}] = self[responsevar].elemwise_logp(X, be, Y)
+            data["logp"].loc[{"response_vars": responsevar}] = self[
+                responsevar
+            ].elemwise_logp(X, be, Y)
 
         self.postprocess(data)
         return data
@@ -975,19 +1137,24 @@ class NormativeModel:
         Computes the predicted values for each response variable in the data.
         """
         self.preprocess(data)
-        respvar_intersection = set(self.response_vars).intersection(data.response_vars.values)
+        respvar_intersection = set(self.response_vars).intersection(
+            data.response_vars.values
+        )
         data["Yhat"] = xr.DataArray(
             np.zeros((data.X.shape[0], len(respvar_intersection))),
             dims=("observations", "response_vars"),
-            coords={"observations": data.observations, "response_vars": list(respvar_intersection)},
+            coords={
+                "observations": data.observations,
+                "response_vars": list(respvar_intersection),
+            },
         )
         Output.print(Messages.COMPUTING_YHAT, n_models=len(respvar_intersection))
         for responsevar in respvar_intersection:
             resp_predict_data = data.sel({"response_vars": responsevar})
             X, be, _, _, _ = self.extract_data(resp_predict_data)
-            data["Yhat"].loc[{"response_vars": responsevar}] = self[responsevar].compute_yhat(
-                resp_predict_data, responsevar, X, be
-            )
+            data["Yhat"].loc[{"response_vars": responsevar}] = self[
+                responsevar
+            ].compute_yhat(resp_predict_data, responsevar, X, be)
         self.postprocess(data)
         return data
 
@@ -998,19 +1165,26 @@ class NormativeModel:
 
     def register_batch_effects(self, data: NormData) -> None:
         self.unique_batch_effects = copy.deepcopy(data.unique_batch_effects)
-        self.unique_batch_effects = {k: list(v) for k, v in self.unique_batch_effects.items()}
+        self.unique_batch_effects = {
+            k: list(v) for k, v in self.unique_batch_effects.items()
+        }
         self.batch_effects_maps = {
-            be: {k: i for i, k in enumerate(self.unique_batch_effects[be])} for be in self.unique_batch_effects.keys()
+            be: {k: i for i, k in enumerate(self.unique_batch_effects[be])}
+            for be in self.unique_batch_effects.keys()
         }
         self.batch_effect_counts = copy.deepcopy(data.batch_effect_counts)
-        self.batch_effect_covariate_ranges = copy.deepcopy(data.batch_effect_covariate_ranges)
+        self.batch_effect_covariate_ranges = copy.deepcopy(
+            data.batch_effect_covariate_ranges
+        )
         self.covariate_ranges = copy.deepcopy(data.covariate_ranges)
 
     def sample_batch_effects(self, n_samples: int) -> xr.DataArray:
         """
         Sample the batch effects from the estimated distribution.
         """
-        max_batch_effect_count = max([len(v) for v in self.unique_batch_effects.values()])
+        max_batch_effect_count = max(
+            [len(v) for v in self.unique_batch_effects.values()]
+        )
         if n_samples < max_batch_effect_count:
             raise ValueError(
                 Output.error(
@@ -1023,7 +1197,10 @@ class NormativeModel:
         bes = xr.DataArray(
             np.zeros((n_samples, len(self.batch_effect_counts.keys()))).astype(str),
             dims=("observations", "batch_effect_dims"),
-            coords={"observations": np.arange(n_samples), "batch_effect_dims": self.batch_effect_dims},
+            coords={
+                "observations": np.arange(n_samples),
+                "batch_effect_dims": self.batch_effect_dims,
+            },
         )
         for be in self.batch_effect_dims:
             countsum = np.sum(list(self.batch_effect_counts[be].values()))
@@ -1034,7 +1211,9 @@ class NormativeModel:
             )
         return bes
 
-    def sample_covariates(self, bes: xr.DataArray, covariate_range_per_batch_effect: bool = False) -> xr.DataArray:
+    def sample_covariates(
+        self, bes: xr.DataArray, covariate_range_per_batch_effect: bool = False
+    ) -> xr.DataArray:
         """
         Sample the covariates from the estimated distribution.
 
@@ -1043,22 +1222,39 @@ class NormativeModel:
         X = xr.DataArray(
             np.zeros((bes.shape[0], len(self.covariates))),
             dims=("observations", "covariates"),
-            coords={"observations": np.arange(bes.shape[0]), "covariates": self.covariates},
+            coords={
+                "observations": np.arange(bes.shape[0]),
+                "covariates": self.covariates,
+            },
         )
         if covariate_range_per_batch_effect:
             for c in self.covariates:
                 for i in range(X.shape[0]):
                     running_min, running_max = -np.inf, np.inf
                     for k in self.batch_effect_dims:
-                        my_be = bes.sel({"observations": i, "batch_effect_dims": k}).values.item()
-                        running_min = max(running_min, self.batch_effect_covariate_ranges[k][my_be][c]["min"])
-                        running_max = min(running_max, self.batch_effect_covariate_ranges[k][my_be][c]["max"])
+                        my_be = bes.sel(
+                            {"observations": i, "batch_effect_dims": k}
+                        ).values.item()
+                        running_min = max(
+                            running_min,
+                            self.batch_effect_covariate_ranges[k][my_be][c]["min"],
+                        )
+                        running_max = min(
+                            running_max,
+                            self.batch_effect_covariate_ranges[k][my_be][c]["max"],
+                        )
 
-                    X.loc[{"observations": i, "covariates": c}] = np.random.uniform(running_min, running_max, size=1).item()
+                    X.loc[{"observations": i, "covariates": c}] = np.random.uniform(
+                        running_min, running_max, size=1
+                    ).item()
         else:
             for c in self.covariates:
-                X.loc[{"observations": np.arange(bes.shape[0]), "covariates": c}] = np.random.uniform(
-                    self.covariate_ranges[c]["min"], self.covariate_ranges[c]["max"], size=(bes.shape[0])
+                X.loc[{"observations": np.arange(bes.shape[0]), "covariates": c}] = (
+                    np.random.uniform(
+                        self.covariate_ranges[c]["min"],
+                        self.covariate_ranges[c]["max"],
+                        size=(bes.shape[0]),
+                    )
                 )
         return X
 
@@ -1076,7 +1272,7 @@ class NormativeModel:
             "inscaler": self.inscaler,
             "outscaler": self.outscaler,
             "y_transform": self.y_transform,
-            "ptk_version": importlib.metadata.version("pcntoolkit"),
+            "ptk_version": ptk_version(),
         }
 
         if hasattr(self, "covariates"):
@@ -1089,18 +1285,32 @@ class NormativeModel:
         # We invert the map, so that the original keys are stored as the values
         # The original integer values are then converted to strings by json, but we can safely convert them back to ints when loading
         # We also add an index to the keys to make sure they are unique
-        if hasattr(self, "batch_effect_counts") and self.batch_effect_counts is not None:
+        if (
+            hasattr(self, "batch_effect_counts")
+            and self.batch_effect_counts is not None
+        ):
             my_dict["inverse_batch_effect_counts"] = {
-                be: {f"{i}_{k}": v for i, (v, k) in enumerate(self.batch_effect_counts[be].items())}
+                be: {
+                    f"{i}_{k}": v
+                    for i, (v, k) in enumerate(self.batch_effect_counts[be].items())
+                }
                 for be, mp in self.batch_effect_counts.items()
             }
         if hasattr(self, "batch_effects_maps") and self.batch_effects_maps is not None:
             my_dict["batch_effects_maps"] = {
-                be: {f"{i}_{k}": v for i, (v, k) in enumerate(self.batch_effects_maps[be].items())}
+                be: {
+                    f"{i}_{k}": v
+                    for i, (v, k) in enumerate(self.batch_effects_maps[be].items())
+                }
                 for be in self.batch_effects_maps.keys()
             }
-        if hasattr(self, "batch_effect_covariate_ranges") and self.batch_effect_covariate_ranges is not None:
-            my_dict["batch_effect_covariate_ranges"] = copy.deepcopy(self.batch_effect_covariate_ranges)
+        if (
+            hasattr(self, "batch_effect_covariate_ranges")
+            and self.batch_effect_covariate_ranges is not None
+        ):
+            my_dict["batch_effect_covariate_ranges"] = copy.deepcopy(
+                self.batch_effect_covariate_ranges
+            )
 
         if hasattr(self, "covariate_ranges") and self.covariate_ranges is not None:
             my_dict["covariate_ranges"] = copy.deepcopy(self.covariate_ranges)
@@ -1144,7 +1354,9 @@ class NormativeModel:
         elif kwargs["alg"] == "test_model":
             template_regression_model = TestModel.from_args("template", kwargs)
         else:
-            raise ValueError(Output.error(Errors.ERROR_UNKNOWN_CLASS, class_name=kwargs["alg"]))
+            raise ValueError(
+                Output.error(Errors.ERROR_UNKNOWN_CLASS, class_name=kwargs["alg"])
+            )
         return cls(
             template_regression_model=template_regression_model,
             savemodel=savemodel,
@@ -1185,10 +1397,15 @@ class NormativeModel:
         if self.saveplots:
             ensure_dir_exists(plots_dir)
 
-
     def extract_data(
         self, data: NormData
-    ) -> Tuple[xr.DataArray, xr.DataArray, dict[str, dict[str, int]], xr.DataArray, xr.DataArray]:
+    ) -> Tuple[
+        xr.DataArray,
+        xr.DataArray,
+        dict[str, dict[str, int]],
+        xr.DataArray,
+        xr.DataArray,
+    ]:
         """Returns a 5-tuple of covariates, batch effects, batch effect maps, response vars, Z-scores.
         If the variable is not available, returns None instead of the variable.
         """
@@ -1212,7 +1429,6 @@ class NormativeModel:
         else:
             Z = None
         return X, batch_effects, batch_effects_maps, Y, Z  # type: ignore
-
 
     def check_is_fitted(self) -> None:
         """
@@ -1243,7 +1459,13 @@ class NormativeModel:
         bool
             True if compatible, False otherwise
         """
-        missing_covariates = [i for i in self.covariates if i not in data.covariates.values]
+        # Sets make each name lookup O(1); matters for voxel-wise data
+        model_covariates = set(self.covariates)
+        data_covariates = data.covariates.values.tolist()
+        data_covariate_set = set(data_covariates)
+        model_response_vars = set(self.response_vars)
+
+        missing_covariates = [i for i in self.covariates if i not in data_covariate_set]
         if len(missing_covariates) > 0:
             Output.warning(
                 Warnings.MISSING_COVARIATES,
@@ -1251,7 +1473,7 @@ class NormativeModel:
                 dataset_name=data.name,
             )
 
-        extra_covariates = [i for i in data.covariates.values if i not in self.covariates]
+        extra_covariates = [i for i in data_covariates if i not in model_covariates]
         if len(extra_covariates) > 0:
             Output.warning(
                 Warnings.EXTRA_COVARIATES,
@@ -1259,7 +1481,11 @@ class NormativeModel:
                 dataset_name=data.name,
             )
 
-        extra_response_vars = [i for i in data.response_vars.values if i not in self.response_vars]
+        extra_response_vars = [
+            i
+            for i in data.response_vars.values.tolist()
+            if i not in model_response_vars
+        ]
         if len(extra_response_vars) > 0:
             Output.warning(
                 Warnings.EXTRA_RESPONSE_VARS,
@@ -1268,10 +1494,16 @@ class NormativeModel:
             )
 
         compatible = True
-        unknown_batch_effects = {
-            be: [u for u in unique if u not in self.unique_batch_effects[be]] for be, unique in data.unique_batch_effects.items()
+        model_batch_effects = {
+            be: set(levels) for be, levels in self.unique_batch_effects.items()
         }
-        compatible = sum([len(unknown) for unknown in unknown_batch_effects.values()]) == 0
+        unknown_batch_effects = {
+            be: [u for u in unique if u not in model_batch_effects[be]]
+            for be, unique in data.unique_batch_effects.items()
+        }
+        compatible = (
+            sum([len(unknown) for unknown in unknown_batch_effects.values()]) == 0
+        )
         if not compatible:
             Output.warning(
                 Warnings.UNKNOWN_BATCH_EFFECTS,
@@ -1279,7 +1511,10 @@ class NormativeModel:
                 dataset_name=data.name,
             )
         return (
-            (len(missing_covariates) == 0) and (len(extra_covariates) == 0) and (len(extra_response_vars) == 0) and (compatible)
+            (len(missing_covariates) == 0)
+            and (len(extra_covariates) == 0)
+            and (len(extra_response_vars) == 0)
+            and (compatible)
         )
 
     def map_batch_effects(self, batch_effects: xr.DataArray) -> xr.DataArray:
@@ -1291,11 +1526,14 @@ class NormativeModel:
         for i, be in enumerate(self.unique_batch_effects.keys()):
             vals = batch_effects.sel(batch_effect_dims=be).values
             unique_vals, inverses = np.unique(vals, return_inverse=True)
-            unique_vals_mapped = np.array([self.batch_effects_maps[be][un] for un in unique_vals])
-            mapped_batch_effects.loc[{"batch_effect_dims": be}] = unique_vals_mapped[list(inverses)]
+            unique_vals_mapped = np.array(
+                [self.batch_effects_maps[be][un] for un in unique_vals]
+            )
+            mapped_batch_effects.loc[{"batch_effect_dims": be}] = unique_vals_mapped[
+                list(inverses)
+            ]
 
         return mapped_batch_effects
-
 
     def __getitem__(self, key: str) -> RegressionModel:
         if key not in self.regression_models:
