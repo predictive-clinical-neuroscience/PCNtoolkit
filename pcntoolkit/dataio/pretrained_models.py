@@ -2,8 +2,8 @@
 
 The files live on a public SURFdrive share, laid out as::
 
-    models/<modality>/<name>/<version>/<name>.zip
-    correlation_matrices/<modality>/<name>/<version>/<name>.zip
+    models/<modality>/<measure>/<name>/<version>/<name>.zip
+    correlation_matrices/<modality>/<measure>/<name>/<version>/<name>.zip
 
 The link to that share is not stored in the code. It is read from a small
 index file on GitHub (``INDEX_URL``), so the storage can move without a new
@@ -60,15 +60,16 @@ def list_models() -> pd.DataFrame:
         One row per model, with columns:
         - ``kind`` (``"models"`` or ``"correlation_matrices"``)
         - ``modality`` (e.g. ``"anat"``)
+        - ``measure`` (e.g. ``"thickness"``)
         - ``name``
     """
     root, token, _ = _turn_link_into_webdav(_load_index())
     rows = [
-        {"kind": kind, "modality": modality, "name": name}
+        {"kind": kind, "modality": modality, "measure": measure, "name": name}
         for kind in (MODELS, CORRELATION_MATRICES)
-        for modality, name in _catalog(root, token, kind)
+        for modality, measure, name in _catalog(root, token, kind)
     ]
-    return pd.DataFrame(rows, columns=["kind", "modality", "name"])
+    return pd.DataFrame(rows, columns=["kind", "modality", "measure", "name"])
 
 
 def fetch_model(
@@ -104,7 +105,7 @@ def fetch_model(
     Examples
     --------
     >>> from pcntoolkit import NormativeModel, fetch_model
-    >>> path = fetch_model("meas-thickness_atlas-DES_alg-BLRw_model", version="1.0")
+    >>> path = fetch_model("meas-thickness_atlas-DES_alg-BLRw", version="1.1")
     >>> model = NormativeModel.load(path)
     """
     return _fetch(name, version, save_dir, MODELS)
@@ -258,8 +259,8 @@ def _handle_renames(name: str, renamed: dict[str, str]) -> str:
     return current
 
 
-def _catalog(root: str, token: str, kind: str) -> list[tuple[str, str]]:
-    """List (modality, name) of everything under ``kind``.
+def _catalog(root: str, token: str, kind: str) -> list[tuple[str, str, str]]:
+    """List (modality, measure, name) of everything under ``kind``.
 
     Parameters
     ----------
@@ -272,18 +273,19 @@ def _catalog(root: str, token: str, kind: str) -> list[tuple[str, str]]:
 
     Returns
     -------
-    list[tuple[str, str]]
-        One (modality, name) pair per model.
+    list[tuple[str, str, str]]
+        One (modality, measure, name) triple per model.
     """
     return [
-        (modality, name)
+        (modality, measure, name)
         for modality in _list(root, token, kind)
-        for name in _list(root, token, f"{kind}/{modality}")
+        for measure in _list(root, token, f"{kind}/{modality}")
+        for name in _list(root, token, f"{kind}/{modality}/{measure}")
     ]
 
 
 def _find_folder(root: str, token: str, kind: str, name: str) -> str:
-    """Find ``<kind>/<modality>/<name>`` on the storage.
+    """Find ``<kind>/<modality>/<measure>/<name>`` on the storage.
 
     Parameters
     ----------
@@ -307,7 +309,11 @@ def _find_folder(root: str, token: str, kind: str, name: str) -> str:
         If no folder has this name, or more than one does.
     """
     catalog = _catalog(root, token, kind)
-    folders = [f"{kind}/{modality}/{n}" for modality, n in catalog if n == name]
+    folders = [
+        f"{kind}/{modality}/{measure}/{n}"
+        for modality, measure, n in catalog
+        if n == name
+    ]
     if len(folders) > 1:
         raise ModelNotFoundError(
             Output.error(
@@ -317,7 +323,7 @@ def _find_folder(root: str, token: str, kind: str, name: str) -> str:
             )
         )
     if not folders:
-        close = difflib.get_close_matches(name, [n for _, n in catalog], n=3)
+        close = difflib.get_close_matches(name, [n for _, _, n in catalog], n=3)
         suggestion = f" Did you mean: {', '.join(close)}?" if close else ""
         raise ModelNotFoundError(
             Output.error(
