@@ -7,8 +7,8 @@ Transfer a pretrained model to your own data
 
 The `PCN lab <https://predictiveclinicalneuroscience.com/>`__ shares a
 collection of pretrained models on
-`SURFdrive <https://surfdrive.surf.nl/s/Mb6mZyFmJeCaPcZ?dir=/zip>`__,
-covering structural MRI, functional MRI and diffusion MRI. In this
+`SURFdrive <https://surfdrive.surf.nl/s/NbqsLSa9zRrea7i>`__. Currently
+we cover structural MRI, functional MRI and diffusion MRI. In this
 tutorial we will show you how to transfer such a model to your own data.
 
 If you prefer a graphical interface to writing code,
@@ -22,19 +22,19 @@ Imports
 
     import os
     import warnings
-    import xml.etree.ElementTree as ET
-    import zipfile
-    from urllib.parse import unquote
     
     import pandas as pd
-    
-    # You should `pip install requests` manually,
-    # as it is not install with `pip install pcntoolkit`
-    import requests
     import seaborn as sns
     
     import pcntoolkit.util.output
-    from pcntoolkit import NormativeModel, NormData, load_fcon1000, plot_centiles_advanced
+    from pcntoolkit import (
+        NormativeModel,
+        NormData,
+        fetch_model,
+        list_models,
+        load_fcon1000,
+        plot_centiles_advanced,
+    )
     
     sns.set_style("darkgrid")
     
@@ -46,92 +46,74 @@ Imports
 --------------------------------------------
 
 The pretrained models live on
-`SURFdrive <https://surfdrive.surf.nl/s/Mb6mZyFmJeCaPcZ?dir=/zip>`__. We
-first ask the server which ones are available.
+`SURFdrive <https://surfdrive.surf.nl/s/NbqsLSa9zRrea7i>`__.
+``list_models()`` asks the server which ones are available.
 
 .. code:: ipython3
 
-    # SURFdrive location of the pretrained models
-    BASE_URL = "https://surfdrive.surf.nl/public.php/webdav/zip/"
-    SHARE_TOKEN = "Mb6mZyFmJeCaPcZ"
-    PASSWORD = ""
-    
-    # Ask the server to list the contents of the remote directory
-    response = requests.request(
-        "PROPFIND", BASE_URL, auth=(SHARE_TOKEN, PASSWORD), headers={"Depth": "1"}
-    )
-    tree = ET.fromstring(response.content)
-    
-    zip_files = []
-    for elem in tree.iter():
-        if elem.tag.endswith("href"):
-            name = unquote(elem.text.split("/")[-1])
-            if name.lower().endswith(".zip"):
-                zip_files.append(name)
-    
-    print("Available models:")
-    print("\n".join(zip_files))
+    list_models()
 
+The names follow a BIDS-like scheme,
+``meas-<measure>_atlas-<atlas>_alg-<algorithm>``, sometimes with extra
+keys:
 
-.. code:: text
++-----------------------+-----------------------+-----------------------+
+| Key                   | Meaning               | Examples              |
++=======================+=======================+=======================+
+| ``meas``              | What is modelled      | ``thickness``,        |
+|                       |                       | ``area``,             |
+|                       |                       | ``SCvolume``          |
+|                       |                       | (subcortical volume), |
+|                       |                       | ``GMvolume`` (gray    |
+|                       |                       | matter volume),       |
+|                       |                       | ``WMvolume`` (white   |
+|                       |                       | matter volume),       |
+|                       |                       | ``jacobian``, ``fa``  |
+|                       |                       | (fractional           |
+|                       |                       | anisotropy), ``fc``   |
+|                       |                       | (functional           |
+|                       |                       | connectivity)         |
++-----------------------+-----------------------+-----------------------+
+| ``atlas``             | How the brain is      | ``DES`` (Destrieux),  |
+|                       | divided into regions  | ``DK``                |
+|                       |                       | (Desikan-Killiany),   |
+|                       |                       | ``aseg``, ``JHU``,    |
+|                       |                       | ``Yeo17``, ``vox``    |
+|                       |                       | (voxelwise)           |
++-----------------------+-----------------------+-----------------------+
+| ``alg``               | Algorithm             | ``BLRw``: Bayesian    |
+|                       |                       | Linear Regression     |
+|                       |                       | with a warp (`Fraza   |
+|                       |                       | et al.,               |
+|                       |                       | 2021 <https://doi.    |
+|                       |                       | org/10.1016/j.neuroim |
+|                       |                       | age.2021.118715>`__); |
+|                       |                       | ``HBRSHASHb``:        |
+|                       |                       | Hierarchical Bayesian |
+|                       |                       | Regression with a     |
+|                       |                       | SHASH likelihood (`de |
+|                       |                       | Boer et al.,          |
+|                       |                       | 202                   |
+|                       |                       | 4 <https://direct.mit |
+|                       |                       | .edu/imag/article/doi |
+|                       |                       | /10.1162/imag_a_00132 |
+|                       |                       | /120371/Non-Gaussian- |
+|                       |                       | normative-modelling-w |
+|                       |                       | ith-hierarchical>`__) |
++-----------------------+-----------------------+-----------------------+
+| ``sw`` (optional)     | Software that         | ``ANTs``, ``FSLANTs`` |
+|                       | produced the input    |                       |
+|                       | measures              |                       |
++-----------------------+-----------------------+-----------------------+
+| ``desc`` (optional)   | Any other detail      | ``smooth``,           |
+|                       |                       | ``unsmooth``          |
++-----------------------+-----------------------+-----------------------+
 
-    Available models:
-    BLRw_sc_lifespan_67K_89sites.zip
-    BLRw_fa_JHU_lifespan_24K_19sites.zip
-    HBR_Sb_sc_lifespan_79K_100sites.zip
-    HBR_Sb_ct_DES_lifespan_79K_100sites.zip
-    HBR_Sb_ct_DK_lifespan_79K_100sites.zip
-    BLRw_sa_DK_lifespan_46K_59sites.zip
-    BLRw_sa_DES_lifespan_37K_66sites.zip
-    BLRw_fc_yeo17_lifespan_21K_40sites.zip
-    HBR_Sb_sa_DES_lifespan_37K_66sites.zip
-    BLRw_ct_DES_lifespan_67K_89sites.zip
-    HBR_Sb_sa_lifespan_DK_46K_59sites.zip
+Each model comes in one or more **versions** (``1.0``, ``1.1``, …). A
+new version may, for example, add subjects or sites. On SURFdrive,
+``CHANGES.md`` in the model folder says what changed.
 
-
-The file names tell you what each model contains:
-
-+-----------------------------------+-----------------------------------+
-| Part of the name                  | Meaning                           |
-+===================================+===================================+
-| ``BLRw``                          | Bayesian Linear Regression with a |
-|                                   | warp (`Fraza et al.,              |
-|                                   | 2021 <https://doi.org/10.1        |
-|                                   | 016/j.neuroimage.2021.118715>`__) |
-+-----------------------------------+-----------------------------------+
-| ``HBR_Sb``                        | Hierarchical Bayesian Regression  |
-|                                   | with a SHASH likelihood (`de Boer |
-|                                   | et al.,                           |
-|                                   | 2024 <https://direct.mit.edu/i    |
-|                                   | mag/article/doi/10.1162/imag_a_00 |
-|                                   | 132/120371/Non-Gaussian-normative |
-|                                   | -modelling-with-hierarchical>`__) |
-+-----------------------------------+-----------------------------------+
-| ``ct`` / ``sa`` / ``sc``          | cortical thickness / surface area |
-|                                   | / subcortical volumes (sMRI)      |
-+-----------------------------------+-----------------------------------+
-| ``fa``                            | fractional anisotropy (dMRI)      |
-+-----------------------------------+-----------------------------------+
-| ``fc``                            | functional connectivity (fMRI)    |
-+-----------------------------------+-----------------------------------+
-| ``vox``                           | voxelwise normative models        |
-+-----------------------------------+-----------------------------------+
-| ``DK`` / ``DES``                  | Desikan-Killiany / Destrieux      |
-|                                   | parcellation                      |
-+-----------------------------------+-----------------------------------+
-| ``67K``, ``79K``, …               | number of subjects the model was  |
-|                                   | trained on                        |
-+-----------------------------------+-----------------------------------+
-| ``89sites``, ``100sites``, …      | number of sites the model was     |
-|                                   | trained on                        |
-+-----------------------------------+-----------------------------------+
-
-All our pretrained models are estimated on healthy subject only.
-
-Note that HBR models are much larger than BLR models, because they store
-the full MCMC samples rather than a set of coefficients. Size also grows
-with the number of response variables, so voxelwise models are large
-even as BLR.
+All our pretrained models are estimated on healthy subjects only.
 
 2. Pick the model that matches our data
 ---------------------------------------
@@ -143,52 +125,31 @@ anything about diffusion measures.
 The data we will select for this tutorial is the FCON1000 dataset, which
 contains structural MRI parcellated with the Destrieux atlas. For this
 reason, we decide to use the pretrained model
-``BLRw_ct_DES_lifespan_67K_89sites``: cortical thickness, Destrieux
-parcellation, trained on 67.000 subjects from 89 sites.
+``meas-thickness_atlas-DES_alg-BLRw``: cortical thickness, Destrieux
+parcellation, trained on 67,720 scans from 89 sites.
 
-   Exercise: Can you select any other pretrained model to do the
-   transfer? If yes, run the analysis again and
+   Exercise: Can you select another pretrained model that matches
+   FCON1000? If yes, run the analysis again with it and compare the
+   centiles.
 
 .. code:: ipython3
 
-    MODEL_NAME = "BLRw_ct_DES_lifespan_67K_89sites"
-    
-    data_dir = os.path.abspath("resources/pretrained")
-    os.makedirs(data_dir, exist_ok=True)
-    
-    zip_path = os.path.join(data_dir, MODEL_NAME + ".zip")
-    model_dir = os.path.join(data_dir, MODEL_NAME)
-    
-    # Download the model, unless we already have it
-    if not os.path.exists(zip_path):
-        print(f"Downloading {MODEL_NAME} ...")
-        resp = requests.get(
-            BASE_URL + MODEL_NAME + ".zip", auth=(SHARE_TOKEN, PASSWORD), stream=True
-        )
-        resp.raise_for_status()
-        with open(zip_path, "wb") as f:
-            for chunk in resp.iter_content(chunk_size=8192):
-                f.write(chunk)
-    
-    # Unzip it, unless we already did
-    if not os.path.exists(model_dir):
-        with zipfile.ZipFile(zip_path, "r") as z:
-            z.extractall(model_dir)
+    # Download the model, unless it is already in save_dir
+    model_dir = fetch_model(
+        "meas-thickness_atlas-DES_alg-BLRw",
+        version="1.1", # select a specific version of the model for reproducibility
+        save_dir=os.path.abspath("resources/pretrained"),
+    )
     
     print(f"Model available at {model_dir}")
-
-
-.. code:: text
-
-    Model available at c:\Users\kontsi\Documents\GitHub\PCNtoolkit-local\examples\resources\pretrained\BLRw_ct_DES_lifespan_67K_89sites
-
 
 3. Load the model and see what it expects
 -----------------------------------------
 
 A pretrained model carries its own configuration: the covariates it was
-trained with and the brain measures it can predict. Our data should
-match these.
+trained with and the brain measures it can predict. In
+`SURFdrive <https://surfdrive.surf.nl/s/NbqsLSa9zRrea7i>`__ each model’s
+version carries a ``README.md`` that can help you find this info.
 
 Loading may print a warning that the model was saved with an older
 PCNtoolkit version. That is expected: PCNtoolkit updates the old model
@@ -402,9 +363,8 @@ test set.
 The transferred model is an ordinary PCNtoolkit model, so we can plot
 centiles for it just like any other.
 
-Note that the centiles only span in the age range of the site that we
-selected to transfer to and not the the age range of the reference
-model.
+Note that the centiles only span the age range of the site we
+transferred to, not the age range of the reference model.
 
 .. code:: ipython3
 
