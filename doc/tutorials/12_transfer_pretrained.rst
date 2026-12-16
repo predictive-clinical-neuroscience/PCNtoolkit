@@ -53,6 +53,189 @@ The pretrained models live on
 
     list_models()
 
+
+
+
+.. raw:: html
+
+    <div>
+    <style scoped>
+        .dataframe tbody tr th:only-of-type {
+            vertical-align: middle;
+        }
+    
+        .dataframe tbody tr th {
+            vertical-align: top;
+        }
+    
+        .dataframe thead th {
+            text-align: right;
+        }
+    </style>
+    <table border="1" class="dataframe">
+      <thead>
+        <tr style="text-align: right;">
+          <th></th>
+          <th>kind</th>
+          <th>modality</th>
+          <th>measure</th>
+          <th>name</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>0</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>thickness</td>
+          <td>meas-thickness_atlas-DES_alg-BLRw</td>
+        </tr>
+        <tr>
+          <th>1</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>thickness</td>
+          <td>meas-thickness_atlas-DES_alg-HBRSHASHb</td>
+        </tr>
+        <tr>
+          <th>2</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>thickness</td>
+          <td>meas-thickness_atlas-DK_alg-HBRSHASHb</td>
+        </tr>
+        <tr>
+          <th>3</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>SCvolume</td>
+          <td>meas-SCvolume_atlas-aseg_alg-BLRw</td>
+        </tr>
+        <tr>
+          <th>4</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>SCvolume</td>
+          <td>meas-SCvolume_atlas-aseg_alg-HBRSHASHb</td>
+        </tr>
+        <tr>
+          <th>5</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>area</td>
+          <td>meas-area_atlas-DES_alg-BLRw</td>
+        </tr>
+        <tr>
+          <th>6</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>area</td>
+          <td>meas-area_atlas-DES_alg-HBRSHASHb</td>
+        </tr>
+        <tr>
+          <th>7</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>area</td>
+          <td>meas-area_atlas-DK_alg-BLRw</td>
+        </tr>
+        <tr>
+          <th>8</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>area</td>
+          <td>meas-area_atlas-DK_alg-HBRSHASHb</td>
+        </tr>
+        <tr>
+          <th>9</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>GMvolume</td>
+          <td>meas-GMvolume_atlas-vox_sw-FSLANTs_desc-smooth...</td>
+        </tr>
+        <tr>
+          <th>10</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>GMvolume</td>
+          <td>meas-GMvolume_atlas-vox_sw-FSLANTs_desc-smooth...</td>
+        </tr>
+        <tr>
+          <th>11</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>GMvolume</td>
+          <td>meas-GMvolume_atlas-vox_sw-FSLANTs_desc-unsmoo...</td>
+        </tr>
+        <tr>
+          <th>12</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>jacobian</td>
+          <td>meas-jacobian_atlas-vox_sw-ANTs_alg-BLRw</td>
+        </tr>
+        <tr>
+          <th>13</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>jacobian</td>
+          <td>meas-jacobian_atlas-vox_sw-ANTs_desc-reversed_...</td>
+        </tr>
+        <tr>
+          <th>14</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>WMvolume</td>
+          <td>meas-WMvolume_atlas-vox_sw-FSLANTs_desc-smooth...</td>
+        </tr>
+        <tr>
+          <th>15</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>WMvolume</td>
+          <td>meas-WMvolume_atlas-vox_sw-FSLANTs_desc-smooth...</td>
+        </tr>
+        <tr>
+          <th>16</th>
+          <td>models</td>
+          <td>anat</td>
+          <td>WMvolume</td>
+          <td>meas-WMvolume_atlas-vox_sw-FSLANTs_desc-unsmoo...</td>
+        </tr>
+        <tr>
+          <th>17</th>
+          <td>models</td>
+          <td>dwi</td>
+          <td>fa</td>
+          <td>meas-fa_atlas-JHU_alg-BLRw</td>
+        </tr>
+        <tr>
+          <th>18</th>
+          <td>models</td>
+          <td>func</td>
+          <td>fc</td>
+          <td>meas-fc_atlas-Yeo17_alg-BLRw</td>
+        </tr>
+        <tr>
+          <th>19</th>
+          <td>correlation_matrices</td>
+          <td>anat</td>
+          <td>thickness</td>
+          <td>meas-thickness_atlas-DK_corrmat</td>
+        </tr>
+        <tr>
+          <th>20</th>
+          <td>correlation_matrices</td>
+          <td>anat</td>
+          <td>SCvolume</td>
+          <td>meas-SCvolume_atlas-aseg_corrmat</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+
+
 The names follow a BIDS-like scheme,
 ``meas-<measure>_atlas-<atlas>_alg-<algorithm>``, sometimes with extra
 keys:
@@ -142,6 +325,18 @@ parcellation, trained on 67,720 scans from 89 sites.
     )
     
     print(f"Model available at {model_dir}")
+
+
+.. code:: text
+
+    Downloading [##############################] 4 / 4 MB
+    Unzipping   [##############################] 102 / 102 MB
+
+
+.. code:: text
+
+    Model available at c:\Users\kontsi\Documents\GitHub\PCNtoolkit-local\examples\resources\pretrained\meas-thickness_atlas-DES_alg-BLRw\1.1
+
 
 3. Load the model and see what it expects
 -----------------------------------------
