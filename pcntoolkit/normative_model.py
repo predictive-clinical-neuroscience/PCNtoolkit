@@ -283,6 +283,17 @@ class NormativeModel:
         """
         Extends the model to a new dataset.
         """
+        if self.unique_batch_effects is not None:
+            missing_batch_effects = [
+                batch_effect
+                for batch_effect in self.batch_effect_dims
+                if batch_effect not in data.batch_effect_dims
+            ]
+            if missing_batch_effects:
+                Output.warning(
+                    f"{Warnings.EXTEND_DATA_FEWER_BATCH_EFFECTS} "
+                    f"Missing batch effects: {missing_batch_effects}."
+                )
         synth = self.synthesize(n_samples=n_synth_samples, covariate_range_per_batch_effect=True)
         self.postprocess(synth)
         self.postprocess(data)
