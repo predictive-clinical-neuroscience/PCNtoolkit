@@ -46,6 +46,11 @@ from pytensor.tensor import as_tensor_variable  # type: ignore
 from pytensor.tensor.elemwise import Elemwise
 from pytensor.tensor.random.op import RandomVariable  # type: ignore
 
+try:  # pytensor>=3.4: scalar ops set their output dtype rule as a class attribute
+    from pytensor.scalar.basic import _resolve_float_dtypes  # type: ignore
+except ImportError:  # pytensor<3.4: the rule is passed to the constructor
+    _resolve_float_dtypes = None
+
 from pcntoolkit.util.data_utils import dedupe, elementwise
 
 # pylint: disable=arguments-differ
@@ -167,7 +172,10 @@ def m1m2(
 
 
 class Kv(BinaryScalarOp):
+    name = "kv"
     nfunc_spec = ("scipy.special.kv", 2, 1)
+    if _resolve_float_dtypes is not None:
+        resolve_dtypes = _resolve_float_dtypes
 
     @staticmethod
     def st_impl(p: Union[float, int], x: Union[float, int]) -> float:
@@ -190,7 +198,7 @@ class Kv(BinaryScalarOp):
 
 
 # Create operation instances
-kv = Kv(upgrade_to_float, name="kv")  # type:ignore
+kv = Kv() if _resolve_float_dtypes is not None else Kv(upgrade_to_float, name="kv")  # type:ignore
 
 ##### Constants #####
 
