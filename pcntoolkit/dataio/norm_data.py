@@ -1274,22 +1274,27 @@ class NormData(xr.Dataset):
                     "max": float(overall.loc["max", c]),
                 }
 
-    def check_compatibility(self, other: NormData) -> bool:
-        """
-        Check if the data is compatible with another dataset.
-
+    def check_compatibility(self: NormData, other: NormData) -> bool:
+        """Check whether this dataset is compatible with the ``other`` dataset.
         Parameters
         ----------
         other : NormData
-            Another NormData instance to compare with.
+            Dataset compared against this one.
 
         Returns
         -------
         bool
-            True if compatible, False otherwise
+            True when the covariate columns match and both datasets use the
+            same batch-effect dimensions. Extra response variables produce a
+            warning and do not change the result.
         """
+        self_covariates = self.covariates.values.tolist()
+        other_covariates = other.covariates.values.tolist()
+        self_covariate_set = set(self_covariates)
+        other_covariate_set = set(other_covariates)
+
         missing_covariates = [
-            i for i in other.covariates.values if i not in self.covariates.values
+            i for i in other_covariates if i not in self_covariate_set
         ]
         if len(missing_covariates) > 0:
             Output.warning(
@@ -1298,9 +1303,7 @@ class NormData(xr.Dataset):
                 covariates=missing_covariates,
             )
 
-        extra_covariates = [
-            i for i in self.covariates.values if i not in other.covariates.values
-        ]
+        extra_covariates = [i for i in self_covariates if i not in other_covariate_set]
         if len(extra_covariates) > 0:
             Output.warning(
                 Warnings.EXTRA_COVARIATES,
@@ -1308,8 +1311,11 @@ class NormData(xr.Dataset):
                 covariates=extra_covariates,
             )
 
+        other_response_var_set = set(other.response_vars.values.tolist())
         extra_response_vars = [
-            i for i in self.response_vars.values if i not in other.response_vars.values
+            i
+            for i in self.response_vars.values.tolist()
+            if i not in other_response_var_set
         ]
         if len(extra_response_vars) > 0:
             Output.warning(

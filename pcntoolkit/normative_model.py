@@ -1459,9 +1459,13 @@ class NormativeModel:
         bool
             True if compatible, False otherwise
         """
-        missing_covariates = [
-            i for i in self.covariates if i not in data.covariates.values
-        ]
+        # Sets make each name lookup O(1); matters for voxel-wise data
+        model_covariates = set(self.covariates)
+        data_covariates = data.covariates.values.tolist()
+        data_covariate_set = set(data_covariates)
+        model_response_vars = set(self.response_vars)
+
+        missing_covariates = [i for i in self.covariates if i not in data_covariate_set]
         if len(missing_covariates) > 0:
             Output.warning(
                 Warnings.MISSING_COVARIATES,
@@ -1469,9 +1473,7 @@ class NormativeModel:
                 dataset_name=data.name,
             )
 
-        extra_covariates = [
-            i for i in data.covariates.values if i not in self.covariates
-        ]
+        extra_covariates = [i for i in data_covariates if i not in model_covariates]
         if len(extra_covariates) > 0:
             Output.warning(
                 Warnings.EXTRA_COVARIATES,
@@ -1480,7 +1482,9 @@ class NormativeModel:
             )
 
         extra_response_vars = [
-            i for i in data.response_vars.values if i not in self.response_vars
+            i
+            for i in data.response_vars.values.tolist()
+            if i not in model_response_vars
         ]
         if len(extra_response_vars) > 0:
             Output.warning(
@@ -1490,8 +1494,11 @@ class NormativeModel:
             )
 
         compatible = True
+        model_batch_effects = {
+            be: set(levels) for be, levels in self.unique_batch_effects.items()
+        }
         unknown_batch_effects = {
-            be: [u for u in unique if u not in self.unique_batch_effects[be]]
+            be: [u for u in unique if u not in model_batch_effects[be]]
             for be, unique in data.unique_batch_effects.items()
         }
         compatible = (
