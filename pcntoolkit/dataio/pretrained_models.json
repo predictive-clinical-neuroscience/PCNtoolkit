@@ -1,5 +1,17 @@
 {
     "_comment": "storage: public SURFdrive share link. renamed: models renamed on SURFdrive.",
     "storage": "https://surfdrive.surf.nl/s/NbqsLSa9zRrea7i",
-    "renamed": {}
+    "renamed": {
+        "BLRw_ct_DES_lifespan_67K_89sites": "meas-thickness_atlas-DES_alg-BLRw",
+        "HBR_Sb_ct_DES_lifespan_79K_100sites": "meas-thickness_atlas-DES_alg-HBRSHASHb",
+        "HBR_Sb_ct_DK_lifespan_79K_100sites": "meas-thickness_atlas-DK_alg-HBRSHASHb",
+        "BLRw_sa_DES_lifespan_37K_66sites": "meas-area_atlas-DES_alg-BLRw",
+        "HBR_Sb_sa_DES_lifespan_37K_66sites": "meas-area_atlas-DES_alg-HBRSHASHb",
+        "BLRw_sa_DK_lifespan_46K_59sites": "meas-area_atlas-DK_alg-BLRw",
+        "HBR_Sb_sa_lifespan_DK_46K_59sites": "meas-area_atlas-DK_alg-HBRSHASHb",
+        "BLRw_sc_lifespan_67K_89sites": "meas-SCvolume_atlas-aseg_alg-BLRw",
+        "HBR_Sb_sc_lifespan_79K_100sites": "meas-SCvolume_atlas-aseg_alg-HBRSHASHb",
+        "BLRw_fa_JHU_lifespan_24K_19sites": "meas-fa_atlas-JHU_alg-BLRw",
+        "BLRw_fc_yeo17_lifespan_21K_40sites": "meas-fc_atlas-Yeo17_alg-BLRw"
+    }
 }

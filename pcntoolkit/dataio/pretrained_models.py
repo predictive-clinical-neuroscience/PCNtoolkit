@@ -25,6 +25,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from http.client import HTTPResponse
+from typing import Literal
 
 import pandas as pd
 from filelock import FileLock
@@ -51,25 +52,51 @@ class VersionNotFoundError(LookupError):
     """The pretrained model exists, but not in the requested version."""
 
 
-def list_models() -> pd.DataFrame:
-    """List all pretrained models and correlation matrices on SURFdrive.
+def list_models(
+    category: Literal["all", "models", "correlation_matrices"] = "all",
+) -> pd.DataFrame:
+    """List the pretrained models and/or correlation matrices on SURFdrive.
+
+    Parameters
+    ----------
+    category : {"all", "models", "correlation_matrices"}, default "all"
+        What to list: both, only the normative models, or only the
+        correlation matrices.
 
     Returns
     -------
     pd.DataFrame
         One row per model, with columns:
-        - ``kind`` (``"models"`` or ``"correlation_matrices"``)
+        - ``category`` (``"models"`` or ``"correlation_matrices"``)
         - ``modality`` (e.g. ``"anat"``)
         - ``measure`` (e.g. ``"thickness"``)
         - ``name``
+
+    Raises
+    ------
+    ValueError
+        If ``category`` is not one of the values above.
     """
+    categories = {
+        "all": (MODELS, CORRELATION_MATRICES),
+        MODELS: (MODELS,),
+        CORRELATION_MATRICES: (CORRELATION_MATRICES,),
+    }
+    if category not in categories:
+        raise ValueError(
+            Output.error(
+                "category must be one of {options}, not '{category}'.",
+                options=", ".join(categories),
+                category=category,
+            )
+        )
     root, token, _ = _turn_link_into_webdav(_load_index())
     rows = [
-        {"kind": kind, "modality": modality, "measure": measure, "name": name}
-        for kind in (MODELS, CORRELATION_MATRICES)
-        for modality, measure, name in _catalog(root, token, kind)
+        {"category": k, "modality": modality, "measure": measure, "name": name}
+        for k in categories[category]
+        for modality, measure, name in _catalog(root, token, k)
     ]
-    return pd.DataFrame(rows, columns=["kind", "modality", "measure", "name"])
+    return pd.DataFrame(rows, columns=["category", "modality", "measure", "name"])
 
 
 def fetch_model(
@@ -147,7 +174,7 @@ def fetch_correlation_matrix(
 # ----------------------------- private helpers -----------------------------
 
 
-def _fetch(name: str, version: str | None, save_dir: str | None, kind: str) -> str:
+def _fetch(name: str, version: str | None, save_dir: str | None, category: str) -> str:
     """Resolve name and version, then download unless already saved.
 
     Parameters
@@ -158,7 +185,7 @@ def _fetch(name: str, version: str | None, save_dir: str | None, kind: str) -> s
         Requested version, or None for the latest.
     save_dir : str | None
         Folder to save in, or None for the default save folder.
-    kind : str
+    category : str
         ``MODELS`` or ``CORRELATION_MATRICES``.
 
     Returns
@@ -169,7 +196,7 @@ def _fetch(name: str, version: str | None, save_dir: str | None, kind: str) -> s
     index = _load_index()
     root, token, share_link = _turn_link_into_webdav(index)
     name = _handle_renames(name, index.get("renamed", {}))
-    folder = _find_folder(root, token, kind, name)
+    folder = _find_folder(root, token, category, name)
     versions = _list_versions(root, token, folder)
     version = _choose_version(name, version, versions, f"{share_link}?dir=/{folder}")
 
@@ -183,7 +210,9 @@ def _fetch(name: str, version: str | None, save_dir: str | None, kind: str) -> s
     # Parallel jobs fetching the same model wait here instead of downloading twice.
     with FileLock(target + ".lock"):
         if not os.path.isdir(target):
-            _download_version(root, token, f"{folder}/{version}", name, kind, target)
+            _download_version(
+                root, token, f"{folder}/{version}", name, category, target
+            )
     return target
 
 
@@ -259,8 +288,8 @@ def _handle_renames(name: str, renamed: dict[str, str]) -> str:
     return current
 
 
-def _catalog(root: str, token: str, kind: str) -> list[tuple[str, str, str]]:
-    """List (modality, measure, name) of everything under ``kind``.
+def _catalog(root: str, token: str, category: str) -> list[tuple[str, str, str]]:
+    """List (modality, measure, name) of everything under ``category``.
 
     Parameters
     ----------
@@ -268,7 +297,7 @@ def _catalog(root: str, token: str, kind: str) -> list[tuple[str, str, str]]:
         WebDAV root URL.
     token : str
         Share token.
-    kind : str
+    category : str
         ``MODELS`` or ``CORRELATION_MATRICES``.
 
     Returns
@@ -278,14 +307,14 @@ def _catalog(root: str, token: str, kind: str) -> list[tuple[str, str, str]]:
     """
     return [
         (modality, measure, name)
-        for modality in _list(root, token, kind)
-        for measure in _list(root, token, f"{kind}/{modality}")
-        for name in _list(root, token, f"{kind}/{modality}/{measure}")
+        for modality in _list(root, token, category)
+        for measure in _list(root, token, f"{category}/{modality}")
+        for name in _list(root, token, f"{category}/{modality}/{measure}")
     ]
 
 
-def _find_folder(root: str, token: str, kind: str, name: str) -> str:
-    """Find ``<kind>/<modality>/<measure>/<name>`` on the storage.
+def _find_folder(root: str, token: str, category: str, name: str) -> str:
+    """Find ``<category>/<modality>/<measure>/<name>`` on the storage.
 
     Parameters
     ----------
@@ -293,7 +322,7 @@ def _find_folder(root: str, token: str, kind: str, name: str) -> str:
         WebDAV root URL.
     token : str
         Share token.
-    kind : str
+    category : str
         ``MODELS`` or ``CORRELATION_MATRICES``.
     name : str
         Model name.
@@ -308,9 +337,9 @@ def _find_folder(root: str, token: str, kind: str, name: str) -> str:
     ModelNotFoundError
         If no folder has this name, or more than one does.
     """
-    catalog = _catalog(root, token, kind)
+    catalog = _catalog(root, token, category)
     folders = [
-        f"{kind}/{modality}/{measure}/{n}"
+        f"{category}/{modality}/{measure}/{n}"
         for modality, measure, n in catalog
         if n == name
     ]
@@ -327,9 +356,9 @@ def _find_folder(root: str, token: str, kind: str, name: str) -> str:
         suggestion = f" Did you mean: {', '.join(close)}?" if close else ""
         raise ModelNotFoundError(
             Output.error(
-                "No pretrained {kind} called '{name}'.{suggestion} "
+                "No pretrained {category} called '{name}'.{suggestion} "
                 "Run list_models() to see all names.",
-                kind=kind.replace("_", " "),
+                category=category.replace("_", " "),
                 name=name,
                 suggestion=suggestion,
             )
@@ -425,7 +454,7 @@ def _choose_version(
 
 
 def _download_version(
-    root: str, token: str, path: str, name: str, kind: str, target: str
+    root: str, token: str, path: str, name: str, category: str, target: str
 ) -> None:
     """Download, unzip and check one version, then move it to ``target``.
 
@@ -442,7 +471,7 @@ def _download_version(
         Version folder relative to the share.
     name : str
         Model name; the zip is ``<name>.zip``.
-    kind : str
+    category : str
         ``MODELS`` or ``CORRELATION_MATRICES``.
     target : str
         Final folder.
@@ -461,7 +490,7 @@ def _download_version(
         os.remove(zip_path)
 
         content = _find_unzipped_root(extracted)
-        if kind == MODELS:
+        if category == MODELS:
             expected = "model/normative_model.json"
             ok = os.path.isfile(os.path.join(content, "model", "normative_model.json"))
         else:

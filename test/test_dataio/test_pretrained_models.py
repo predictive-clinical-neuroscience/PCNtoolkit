@@ -11,6 +11,7 @@ from pcntoolkit.dataio.pretrained_models import (
     VersionNotFoundError,
     fetch_correlation_matrix,
     fetch_model,
+    list_models,
 )
 
 # The smallest model and correlation matrix on SURFdrive, to keep the tests fast.
@@ -20,7 +21,7 @@ SMALLEST_CORRMAT = "meas-SCvolume_atlas-aseg_corrmat"
 
 @pytest.fixture(autouse=True)
 def local_index(monkeypatch):
-    # Reads the pretrained_models.json from the PR that changes it, instead of the one 
+    # Reads the pretrained_models.json from the PR that changes it, instead of the one
     # on dev branch
     json_path = Path(pretrained_models.__file__).with_suffix(".json")
     monkeypatch.setattr(pretrained_models, "INDEX_URL", json_path.as_uri())
@@ -54,3 +55,17 @@ def test_wrong_name_suggests_close_match(tmp_path):
 def test_wrong_version_lists_available(tmp_path):
     with pytest.raises(VersionNotFoundError, match="Available versions"):
         fetch_model(SMALLEST_MODEL, version="999.0", save_dir=str(tmp_path))
+
+
+def test_renamed_targets_exist():
+    renamed = pretrained_models._load_index()["renamed"]
+    names = set(list_models()["name"])
+    assert set(renamed.values()) <= names
+
+
+def test_list_models_filters_category():
+    assert set(list_models("correlation_matrices")["category"]) == {
+        "correlation_matrices"
+    }
+    with pytest.raises(ValueError, match="category must be one of"):
+        list_models("modls")

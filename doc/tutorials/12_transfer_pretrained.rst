@@ -7,9 +7,10 @@ Transfer a pretrained model to your own data
 
 The `PCN lab <https://predictiveclinicalneuroscience.com/>`__ shares a
 collection of pretrained models on
-`SURFdrive <https://surfdrive.surf.nl/s/NbqsLSa9zRrea7i>`__. Currently
-we cover structural MRI, functional MRI and diffusion MRI. In this
-tutorial we will show you how to transfer such a model to your own data.
+`SURFdrive <https://surfdrive.surf.nl/s/NbqsLSa9zRrea7i?dir=/models>`__.
+Currently we cover structural MRI, functional MRI and diffusion MRI. In
+this tutorial we will show you how to transfer such a model to your own
+data.
 
 If you prefer a graphical interface to writing code,
 `PCNportal <https://pcnportal.dccn.nl/>`__ lets you transfer these
@@ -46,12 +47,13 @@ Imports
 --------------------------------------------
 
 The pretrained models live on
-`SURFdrive <https://surfdrive.surf.nl/s/NbqsLSa9zRrea7i>`__.
-``list_models()`` asks the server which ones are available.
+`SURFdrive <https://surfdrive.surf.nl/s/NbqsLSa9zRrea7i?dir=/models>`__.
+``list_models(category="models")`` asks the server which ones are
+available.
 
 .. code:: ipython3
 
-    list_models()
+    list_models(category="models")
 
 
 
@@ -76,7 +78,7 @@ The pretrained models live on
       <thead>
         <tr style="text-align: right;">
           <th></th>
-          <th>kind</th>
+          <th>category</th>
           <th>modality</th>
           <th>measure</th>
           <th>name</th>
@@ -216,20 +218,6 @@ The pretrained models live on
           <td>fc</td>
           <td>meas-fc_atlas-Yeo17_alg-BLRw</td>
         </tr>
-        <tr>
-          <th>19</th>
-          <td>correlation_matrices</td>
-          <td>anat</td>
-          <td>thickness</td>
-          <td>meas-thickness_atlas-DK_corrmat</td>
-        </tr>
-        <tr>
-          <th>20</th>
-          <td>correlation_matrices</td>
-          <td>anat</td>
-          <td>SCvolume</td>
-          <td>meas-SCvolume_atlas-aseg_corrmat</td>
-        </tr>
       </tbody>
     </table>
     </div>
@@ -343,8 +331,9 @@ parcellation, trained on 67,720 scans from 89 sites.
 
 A pretrained model carries its own configuration: the covariates it was
 trained with and the brain measures it can predict. In
-`SURFdrive <https://surfdrive.surf.nl/s/NbqsLSa9zRrea7i>`__ each model’s
-version carries a ``README.md`` that can help you find this info.
+`SURFdrive <https://surfdrive.surf.nl/s/NbqsLSa9zRrea7i?dir=/models>`__
+each model’s version carries a ``README.md`` that can help you find this
+info.
 
 Loading may print a warning that the model was saved with an older
 PCNtoolkit version. That is expected: PCNtoolkit updates the old model
