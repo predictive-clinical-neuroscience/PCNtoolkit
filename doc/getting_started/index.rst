@@ -7,3 +7,4 @@ Getting Started
    quickstart
    background
    citing
+   usage_and_impact
