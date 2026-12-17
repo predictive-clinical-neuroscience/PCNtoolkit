@@ -373,6 +373,26 @@ def _migrate_blr_slope_indices_1_4_0(d: dict) -> dict:
     return d
 
 
+@registry.register("BasisFunction", introduced_in="1.4.1")
+def _migrate_composite_basis_function_1_4_1(d: dict) -> dict:
+    """Preserve uncovered covariates in composites saved before v1.4.1.
+
+    Parameters
+    ----------
+    d : dict
+        Basis function dictionary from a saved model.
+
+    Returns
+    -------
+    dict
+        Composite dictionary with legacy passthrough enabled, unless an
+        explicit setting was already saved. Other basis types are unchanged.
+    """
+    if d.get("basis_function") in ("Composite", "CompositeBasis"):
+        d.setdefault("include_untransformed", True)
+    return d
+
+
 @registry.register("HBR", introduced_in="1.5.0")
 def _migrate_inference_method_as_class_1_5_0(d: dict) -> dict:
     """Turn the string inference_method of older HBR dicts into an MCMC() class entry.

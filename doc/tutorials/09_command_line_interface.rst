@@ -178,7 +178,7 @@ Constructing command
 
 .. code:: text
 
-    normative -a blr -f fit_predict -c /home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/covariates.csv -r /home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/responses.csv -t /home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/test_responses.csv -e /home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/test_covariates.csv -k 5 be=/home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/batch_effects.csv t_be=/home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/test_batch_effects.csv cross_validate=True parallelize=False job_type=local n_jobs=2 temp_dir=resources/cli_example/temp log_dir=resources/cli_example/log environment=/opt/hostedtoolcache/Python/3.13.16/x64 save_dir=resources/cli_example/blr_cli/save_dir savemodel=True saveresults=True basis_function=linear inscaler=standardize outscaler=standardize optimizer=l-bfgs-b n_iter=200 heteroskedastic=True fixed_effect=True warp=WarpSinhArcsinh warp_reparam=True
+    normative -a blr -f fit_predict -c /home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/covariates.csv -r /home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/responses.csv -t /home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/test_responses.csv -e /home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/test_covariates.csv -k 5 be=/home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/batch_effects.csv t_be=/home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/data/test_batch_effects.csv cross_validate=True parallelize=False job_type=local n_jobs=2 temp_dir=resources/cli_example/temp log_dir=resources/cli_example/log environment=/opt/hostedtoolcache/Python/3.13.18/x64 save_dir=resources/cli_example/blr_cli/save_dir savemodel=True saveresults=True basis_function=linear inscaler=standardize outscaler=standardize optimizer=l-bfgs-b n_iter=200 heteroskedastic=True fixed_effect=True warp=WarpSinhArcsinh warp_reparam=True
 
 
 Running command
@@ -191,7 +191,7 @@ Running command
 
 .. code:: text
 
-    Process: 3155 - 2026-10-27 14:43:17 - Dataset "fit_data" created.
+    Process: 2960 - 2026-12-02 17:28:28 - Dataset "fit_data" created.
         - 862 observations
         - 862 unique subjects
         - 1 covariates
@@ -200,7 +200,7 @@ Running command
         	batch_effect_0 (2)
     	batch_effect_1 (23)
         
-    Process: 3155 - 2026-10-27 14:43:17 - Dataset "predict_data" created.
+    Process: 2960 - 2026-12-02 17:28:28 - Dataset "predict_data" created.
         - 216 observations
         - 216 unique subjects
         - 1 covariates
@@ -209,49 +209,49 @@ Running command
         	batch_effect_0 (2)
     	batch_effect_1 (23)
         
-    Process: 3155 - 2026-10-27 14:43:17 - Task ID created: fit_predict_fit_data__2026-10-27_14-43-17_964.687012
-    Process: 3155 - 2026-10-27 14:43:17 - Temporary directory created:
-    	/home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/temp/fit_predict_fit_data__2026-10-27_14-43-17_964.687012
-    Process: 3155 - 2026-10-27 14:43:17 - Log directory created:
-    	/home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/log/fit_predict_fit_data__2026-10-27_14-43-17_964.687012
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:342: UserWarning: Process: 3155 - 2026-10-27 14:43:17 - Predict data not used in k-fold cross-validation
+    Process: 2960 - 2026-12-02 17:28:28 - Task ID created: fit_predict_fit_data__2026-12-02_17-28-28_559.147461
+    Process: 2960 - 2026-12-02 17:28:28 - Temporary directory created:
+    	/home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/temp/fit_predict_fit_data__2026-12-02_17-28-28_559.147461
+    Process: 2960 - 2026-12-02 17:28:28 - Log directory created:
+    	/home/runner/work/PCNtoolkit/PCNtoolkit/resources/cli_example/log/fit_predict_fit_data__2026-12-02_17-28-28_559.147461
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 2960 - 2026-12-02 17:28:28 - Predict data not used in k-fold cross-validation
       warnings.warn(message, category)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/sklearn/model_selection/_split.py:812: UserWarning: The least populated class in y has only 2 members, which is less than n_splits=5.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/sklearn/model_selection/_split.py:812: UserWarning: The least populated class in y has only 2 members, which is less than n_splits=5.
       warnings.warn(
-    Process: 3155 - 2026-10-27 14:43:17 - Fitting models on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:17 - Fitting model for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:18 - Fitting model for response_var_1.
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 5.523723946631791e-27.
+    Process: 2960 - 2026-12-02 17:28:28 - Fitting models on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:28 - Fitting model for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:28 - Fitting model for response_var_1.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 5.523723942747041e-27.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:342: UserWarning: Process: 3155 - 2026-10-27 14:43:18 - Posterior estimation failed: 
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 2960 - 2026-12-02 17:28:28 - Posterior estimation failed: 
     Matrix is not positive definite. 
     The optimizer could not find a stable solution. Retrying optimization.
       warnings.warn(message, category)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.375496563279125e-27.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.3754965587953245e-27.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.9980721138137064e-27.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.998072110298649e-27.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.746691663731469e-27.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.746691658986639e-27.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.104659065295494e-27.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.104659061002182e-27.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    Process: 3155 - 2026-10-27 14:43:18 - Saving model to:
+    Process: 2960 - 2026-12-02 17:28:28 - Saving model to:
     	resources/cli_example/blr_cli/save_dir/folds/fold_0.
-    Process: 3155 - 2026-10-27 14:43:18 - Making predictions on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing z-scores for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing z-scores for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing z-scores for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing log-probabilities for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing log-probabilities for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing yhat for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing yhat for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:18 - Computing yhat for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:19 - Dataset "centile" created.
+    Process: 2960 - 2026-12-02 17:28:28 - Making predictions on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:28 - Computing z-scores for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:28 - Computing z-scores for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:28 - Computing z-scores for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:28 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:28 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:28 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:29 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:29 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:29 - Computing log-probabilities for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:29 - Computing log-probabilities for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:29 - Computing yhat for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:29 - Computing yhat for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:29 - Computing yhat for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:29 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -260,27 +260,27 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3155 - 2026-10-27 14:43:19 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:19 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:19 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:19 - Harmonizing data on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:19 - Harmonizing data for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:19 - Harmonizing data for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:20 - Making predictions on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing z-scores for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing z-scores for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing z-scores for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing log-probabilities for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing log-probabilities for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing yhat for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing yhat for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:20 - Computing yhat for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:21 - Dataset "centile" created.
+    Process: 2960 - 2026-12-02 17:28:29 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:29 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:29 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:29 - Harmonizing data on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:29 - Harmonizing data for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:29 - Harmonizing data for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:30 - Making predictions on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing z-scores for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing z-scores for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing z-scores for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing log-probabilities for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing log-probabilities for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing yhat for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing yhat for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing yhat for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:30 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -289,48 +289,46 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3155 - 2026-10-27 14:43:21 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:21 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:21 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:21 - Harmonizing data on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:21 - Harmonizing data for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:21 - Harmonizing data for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:21 - Fitting models on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:21 - Fitting model for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:22 - Fitting model for response_var_1.
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.2455126268504203e-20.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:30 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:30 - Harmonizing data on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:30 - Harmonizing data for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:30 - Harmonizing data for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:31 - Fitting models on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:31 - Fitting model for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:31 - Fitting model for response_var_1.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.245468051093369e-20.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:342: UserWarning: Process: 3155 - 2026-10-27 14:43:22 - Posterior estimation failed: 
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 2960 - 2026-12-02 17:28:31 - Posterior estimation failed: 
     Matrix is not positive definite. 
     The optimizer could not find a stable solution. Retrying optimization.
       warnings.warn(message, category)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.910057133212752e-20.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.910073793103063e-20.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 3.8415638861183265e-20.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 3.841582165217427e-20.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 5.185259614266013e-20.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 5.1853021087340614e-20.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.691929377086917e-20.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.6918797202409685e-20.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/scipy/optimize/_numdiff.py:711: RuntimeWarning: overflow encountered in divide
-      df_dx = [delf / delx for delf, delx in zip(df, dx)]
-    Process: 3155 - 2026-10-27 14:43:22 - Saving model to:
+    Process: 2960 - 2026-12-02 17:28:31 - Saving model to:
     	resources/cli_example/blr_cli/save_dir/folds/fold_1.
-    Process: 3155 - 2026-10-27 14:43:22 - Making predictions on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing z-scores for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing z-scores for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing z-scores for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing log-probabilities for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing log-probabilities for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing yhat for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing yhat for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:22 - Computing yhat for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:23 - Dataset "centile" created.
+    Process: 2960 - 2026-12-02 17:28:31 - Making predictions on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing z-scores for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing z-scores for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing z-scores for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing log-probabilities for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing log-probabilities for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing yhat for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing yhat for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing yhat for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:31 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -339,27 +337,27 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3155 - 2026-10-27 14:43:23 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:23 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:23 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:23 - Harmonizing data on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:23 - Harmonizing data for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:23 - Harmonizing data for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:23 - Making predictions on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:23 - Computing z-scores for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:23 - Computing z-scores for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:23 - Computing z-scores for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:23 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:23 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:23 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:24 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:24 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:24 - Computing log-probabilities for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:24 - Computing log-probabilities for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:24 - Computing yhat for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:24 - Computing yhat for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:24 - Computing yhat for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:24 - Dataset "centile" created.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:31 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:31 - Harmonizing data on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:31 - Harmonizing data for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:31 - Harmonizing data for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:32 - Making predictions on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing z-scores for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing z-scores for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing z-scores for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing log-probabilities for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing log-probabilities for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing yhat for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing yhat for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing yhat for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:32 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -368,44 +366,44 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3155 - 2026-10-27 14:43:24 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:24 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:24 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:24 - Harmonizing data on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:24 - Harmonizing data for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:24 - Harmonizing data for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:25 - Fitting models on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:25 - Fitting model for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:25 - Fitting model for response_var_1.
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.701875421761123e-19.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:32 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:32 - Harmonizing data on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:32 - Harmonizing data for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:32 - Harmonizing data for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:33 - Fitting models on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:33 - Fitting model for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:33 - Fitting model for response_var_1.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.6102023850473133e-18.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:342: UserWarning: Process: 3155 - 2026-10-27 14:43:25 - Posterior estimation failed: 
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 2960 - 2026-12-02 17:28:33 - Posterior estimation failed: 
     Matrix is not positive definite. 
     The optimizer could not find a stable solution. Retrying optimization.
       warnings.warn(message, category)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 3.6521548448675865e-19.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.1284984478117152e-18.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.3656485817707845e-19.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.6283034262774061e-18.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.502124577440806e-19.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.263698600219996e-18.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    Process: 3155 - 2026-10-27 14:43:25 - Saving model to:
+    Process: 2960 - 2026-12-02 17:28:33 - Saving model to:
     	resources/cli_example/blr_cli/save_dir/folds/fold_2.
-    Process: 3155 - 2026-10-27 14:43:25 - Making predictions on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:25 - Computing z-scores for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:25 - Computing z-scores for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:25 - Computing z-scores for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:25 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:25 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:25 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:25 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:25 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:25 - Computing log-probabilities for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:25 - Computing log-probabilities for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:26 - Computing yhat for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:26 - Computing yhat for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:26 - Computing yhat for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:26 - Dataset "centile" created.
+    Process: 2960 - 2026-12-02 17:28:33 - Making predictions on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing z-scores for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing z-scores for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing z-scores for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing log-probabilities for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing log-probabilities for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing yhat for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing yhat for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:33 - Computing yhat for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:34 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -414,27 +412,27 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3155 - 2026-10-27 14:43:26 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:26 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:26 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:26 - Harmonizing data on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:26 - Harmonizing data for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:26 - Harmonizing data for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:27 - Making predictions on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing z-scores for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing z-scores for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing z-scores for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing log-probabilities for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing log-probabilities for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing yhat for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing yhat for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:27 - Computing yhat for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:28 - Dataset "centile" created.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:34 - Harmonizing data on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:34 - Harmonizing data for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:34 - Harmonizing data for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:34 - Making predictions on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing z-scores for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing z-scores for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing z-scores for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing log-probabilities for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing log-probabilities for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing yhat for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing yhat for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:34 - Computing yhat for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:35 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -443,46 +441,46 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3155 - 2026-10-27 14:43:28 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:28 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:28 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:28 - Harmonizing data on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:28 - Harmonizing data for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:28 - Harmonizing data for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:29 - Fitting models on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:29 - Fitting model for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:29 - Fitting model for response_var_1.
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.345402012863007e-18.
+    Process: 2960 - 2026-12-02 17:28:35 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:35 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:35 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:35 - Harmonizing data on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:35 - Harmonizing data for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:35 - Harmonizing data for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:35 - Fitting models on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:35 - Fitting model for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:35 - Fitting model for response_var_1.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.779980244090766e-18.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:342: UserWarning: Process: 3155 - 2026-10-27 14:43:29 - Posterior estimation failed: 
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 2960 - 2026-12-02 17:28:35 - Posterior estimation failed: 
     Matrix is not positive definite. 
     The optimizer could not find a stable solution. Retrying optimization.
       warnings.warn(message, category)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 3.416128457233547e-18.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 3.5707959418056206e-19.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 5.01776121710389e-18.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.9880477203002863e-17.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.4551614365857112e-18.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 3.911155537663099e-18.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/scipy/optimize/_numdiff.py:711: RuntimeWarning: overflow encountered in divide
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy/optimize/_numdiff.py:711: RuntimeWarning: overflow encountered in divide
       df_dx = [delf / delx for delf, delx in zip(df, dx)]
-    Process: 3155 - 2026-10-27 14:43:29 - Saving model to:
+    Process: 2960 - 2026-12-02 17:28:35 - Saving model to:
     	resources/cli_example/blr_cli/save_dir/folds/fold_3.
-    Process: 3155 - 2026-10-27 14:43:29 - Making predictions on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing z-scores for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing z-scores for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing z-scores for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing log-probabilities for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing log-probabilities for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing yhat for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing yhat for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:29 - Computing yhat for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:30 - Dataset "centile" created.
+    Process: 2960 - 2026-12-02 17:28:35 - Making predictions on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing z-scores for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing z-scores for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing z-scores for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing log-probabilities for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing log-probabilities for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing yhat for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing yhat for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing yhat for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:36 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -491,27 +489,27 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3155 - 2026-10-27 14:43:30 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:30 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:30 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:30 - Harmonizing data on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:30 - Harmonizing data for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:30 - Harmonizing data for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:31 - Making predictions on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing z-scores for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing z-scores for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing z-scores for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing log-probabilities for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing log-probabilities for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing yhat for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing yhat for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:31 - Computing yhat for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:32 - Dataset "centile" created.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:36 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:36 - Harmonizing data on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:36 - Harmonizing data for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:36 - Harmonizing data for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:37 - Making predictions on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing z-scores for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing z-scores for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing z-scores for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing log-probabilities for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing log-probabilities for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing yhat for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing yhat for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing yhat for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:37 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -520,44 +518,44 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3155 - 2026-10-27 14:43:32 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:32 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:32 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:32 - Harmonizing data on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:32 - Harmonizing data for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:32 - Harmonizing data for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:32 - Fitting models on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:32 - Fitting model for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:33 - Fitting model for response_var_1.
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 8.204862148507314e-55.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:37 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:37 - Harmonizing data on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:37 - Harmonizing data for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:37 - Harmonizing data for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:37 - Fitting models on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:37 - Fitting model for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:38 - Fitting model for response_var_1.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 8.204861165843142e-55.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:342: UserWarning: Process: 3155 - 2026-10-27 14:43:33 - Posterior estimation failed: 
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 2960 - 2026-12-02 17:28:38 - Posterior estimation failed: 
     Matrix is not positive definite. 
     The optimizer could not find a stable solution. Retrying optimization.
       warnings.warn(message, category)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 5.1618189276041684e-55.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 5.161817486031716e-55.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 8.204835921010135e-55.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 8.204859649933689e-55.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:697: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 8.204861445939724e-55.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/regression_model/blr.py:792: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 8.204862023055994e-55.
       invAXt: np.ndarray = linalg.solve(self.A, X.T, check_finite=False)
-    Process: 3155 - 2026-10-27 14:43:33 - Saving model to:
+    Process: 2960 - 2026-12-02 17:28:38 - Saving model to:
     	resources/cli_example/blr_cli/save_dir/folds/fold_4.
-    Process: 3155 - 2026-10-27 14:43:33 - Making predictions on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing z-scores for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing z-scores for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing z-scores for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing log-probabilities for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing log-probabilities for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing yhat for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing yhat for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:33 - Computing yhat for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:34 - Dataset "centile" created.
+    Process: 2960 - 2026-12-02 17:28:38 - Making predictions on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing z-scores for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing z-scores for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing z-scores for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing log-probabilities for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing log-probabilities for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing yhat for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing yhat for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing yhat for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:38 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -566,27 +564,27 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3155 - 2026-10-27 14:43:34 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:34 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:34 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:34 - Harmonizing data on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:34 - Harmonizing data for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:34 - Harmonizing data for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:35 - Making predictions on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing z-scores for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing z-scores for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing z-scores for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing log-probabilities for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing log-probabilities for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing log-probabilities for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing yhat for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing yhat for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing yhat for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:35 - Dataset "centile" created.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:38 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:38 - Harmonizing data on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:38 - Harmonizing data for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:38 - Harmonizing data for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:39 - Making predictions on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing z-scores for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing z-scores for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing z-scores for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing log-probabilities for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing log-probabilities for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing log-probabilities for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing yhat for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing yhat for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing yhat for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:39 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -595,12 +593,12 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3155 - 2026-10-27 14:43:35 - Computing centiles for 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing centiles for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:35 - Computing centiles for response_var_0.
-    Process: 3155 - 2026-10-27 14:43:35 - Harmonizing data on 2 response variables.
-    Process: 3155 - 2026-10-27 14:43:35 - Harmonizing data for response_var_1.
-    Process: 3155 - 2026-10-27 14:43:35 - Harmonizing data for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing centiles for 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing centiles for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:39 - Computing centiles for response_var_0.
+    Process: 2960 - 2026-12-02 17:28:39 - Harmonizing data on 2 response variables.
+    Process: 2960 - 2026-12-02 17:28:39 - Harmonizing data for response_var_1.
+    Process: 2960 - 2026-12-02 17:28:39 - Harmonizing data for response_var_0.
 
 
 You can find the results in the
@@ -782,9 +780,9 @@ Running command
 
 .. code:: text
 
-    Process: 3167 - 2026-10-27 14:43:39 - No log directory specified. Using default log directory: /home/runner/.pcntoolkit/logs
-    Process: 3167 - 2026-10-27 14:43:39 - No temporary directory specified. Using default temporary directory: /home/runner/.pcntoolkit/temp
-    Process: 3167 - 2026-10-27 14:43:39 - Dataset "fit_data" created.
+    Process: 2970 - 2026-12-02 17:28:42 - No log directory specified. Using default log directory: /home/runner/.pcntoolkit/logs
+    Process: 2970 - 2026-12-02 17:28:42 - No temporary directory specified. Using default temporary directory: /home/runner/.pcntoolkit/temp
+    Process: 2970 - 2026-12-02 17:28:42 - Dataset "fit_data" created.
         - 862 observations
         - 862 unique subjects
         - 1 covariates
@@ -793,7 +791,7 @@ Running command
         	batch_effect_0 (2)
     	batch_effect_1 (23)
         
-    Process: 3167 - 2026-10-27 14:43:39 - Dataset "predict_data" created.
+    Process: 2970 - 2026-12-02 17:28:43 - Dataset "predict_data" created.
         - 216 observations
         - 216 unique subjects
         - 1 covariates
@@ -802,45 +800,45 @@ Running command
         	batch_effect_0 (2)
     	batch_effect_1 (23)
         
-    Process: 3167 - 2026-10-27 14:43:39 - Task ID created: fit_predict_fit_data__2026-10-27_14-43-39_903.841797
-    Process: 3167 - 2026-10-27 14:43:39 - Temporary directory created:
-    	/home/runner/.pcntoolkit/temp/fit_predict_fit_data__2026-10-27_14-43-39_903.841797
-    Process: 3167 - 2026-10-27 14:43:39 - Log directory created:
-    	/home/runner/.pcntoolkit/logs/fit_predict_fit_data__2026-10-27_14-43-39_903.841797
-    Process: 3167 - 2026-10-27 14:43:39 - Fitting models on 2 response variables.
-    Process: 3167 - 2026-10-27 14:43:39 - Fitting model for response_var_0.
+    Process: 2970 - 2026-12-02 17:28:43 - Task ID created: fit_predict_fit_data__2026-12-02_17-28-43_6.379395
+    Process: 2970 - 2026-12-02 17:28:43 - Temporary directory created:
+    	/home/runner/.pcntoolkit/temp/fit_predict_fit_data__2026-12-02_17-28-43_6.379395
+    Process: 2970 - 2026-12-02 17:28:43 - Log directory created:
+    	/home/runner/.pcntoolkit/logs/fit_predict_fit_data__2026-12-02_17-28-43_6.379395
+    Process: 2970 - 2026-12-02 17:28:43 - Fitting models on 2 response variables.
+    Process: 2970 - 2026-12-02 17:28:43 - Fitting model for response_var_0.
     NUTS[nutpie]: [slope_mu, mu_intercept_mu, batch_effect_0_sigma_intercept_mu, normalized_batch_effect_0_offset_intercept_mu, batch_effect_1_sigma_intercept_mu, normalized_batch_effect_1_offset_intercept_mu, slope_sigma, intercept_sigma]
-    Process: 3167 - 2026-10-27 14:43:58 - Fitting model for response_var_1.
+    Process: 2970 - 2026-12-02 17:28:54 - Fitting model for response_var_1.
     NUTS[nutpie]: [slope_mu, mu_intercept_mu, batch_effect_0_sigma_intercept_mu, normalized_batch_effect_0_offset_intercept_mu, batch_effect_1_sigma_intercept_mu, normalized_batch_effect_1_offset_intercept_mu, slope_sigma, intercept_sigma]
-    Process: 3167 - 2026-10-27 14:44:07 - Saving model to:
+    Process: 2970 - 2026-12-02 17:28:59 - Saving model to:
     	resources/cli_example/hbr/save_dir.
-    Process: 3167 - 2026-10-27 14:44:07 - Making predictions on 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:07 - Computing z-scores for 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:07 - Computing z-scores for response_var_0.
+    Process: 2970 - 2026-12-02 17:28:59 - Making predictions on 2 response variables.
+    Process: 2970 - 2026-12-02 17:28:59 - Computing z-scores for 2 response variables.
+    Process: 2970 - 2026-12-02 17:28:59 - Computing z-scores for response_var_1.
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:08 - Computing z-scores for response_var_1.
+    Process: 2970 - 2026-12-02 17:29:00 - Computing z-scores for response_var_0.
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:09 - Computing centiles for 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:09 - Computing centiles for response_var_0.
-    Sampling: []
-    Sampling: []
-    Sampling: []
-    Sampling: []
-    Sampling: []
-    Process: 3167 - 2026-10-27 14:44:11 - Computing centiles for response_var_1.
+    Process: 2970 - 2026-12-02 17:29:00 - Computing centiles for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:00 - Computing centiles for response_var_1.
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:12 - Computing log-probabilities for 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:12 - Computing log-probabilities for 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:12 - Computing log-probabilities for response_var_0.
-    Process: 3167 - 2026-10-27 14:44:14 - Computing log-probabilities for response_var_1.
-    Process: 3167 - 2026-10-27 14:44:14 - Computing yhat for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:02 - Computing centiles for response_var_0.
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:16 - Dataset "centile" created.
+    Sampling: []
+    Sampling: []
+    Sampling: []
+    Process: 2970 - 2026-12-02 17:29:03 - Computing log-probabilities for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:03 - Computing log-probabilities for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:03 - Computing log-probabilities for response_var_1.
+    Process: 2970 - 2026-12-02 17:29:04 - Computing log-probabilities for response_var_0.
+    Process: 2970 - 2026-12-02 17:29:05 - Computing yhat for 2 response variables.
+    Sampling: []
+    Sampling: []
+    Process: 2970 - 2026-12-02 17:29:06 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -849,53 +847,53 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3167 - 2026-10-27 14:44:16 - Computing centiles for 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:16 - Computing centiles for response_var_0.
+    Process: 2970 - 2026-12-02 17:29:06 - Computing centiles for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:06 - Computing centiles for response_var_1.
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:17 - Computing centiles for response_var_1.
+    Process: 2970 - 2026-12-02 17:29:07 - Computing centiles for response_var_0.
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:19 - Harmonizing data on 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:19 - Harmonizing data for response_var_0.
+    Process: 2970 - 2026-12-02 17:29:08 - Harmonizing data on 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:08 - Harmonizing data for response_var_1.
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:20 - Harmonizing data for response_var_1.
+    Process: 2970 - 2026-12-02 17:29:09 - Harmonizing data for response_var_0.
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:21 - Making predictions on 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:21 - Computing z-scores for 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:21 - Computing z-scores for response_var_0.
+    Process: 2970 - 2026-12-02 17:29:10 - Making predictions on 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:10 - Computing z-scores for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:10 - Computing z-scores for response_var_1.
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:21 - Computing z-scores for response_var_1.
+    Process: 2970 - 2026-12-02 17:29:10 - Computing z-scores for response_var_0.
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:22 - Computing centiles for 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:22 - Computing centiles for response_var_0.
-    Sampling: []
-    Sampling: []
-    Sampling: []
-    Sampling: []
-    Sampling: []
-    Process: 3167 - 2026-10-27 14:44:23 - Computing centiles for response_var_1.
+    Process: 2970 - 2026-12-02 17:29:10 - Computing centiles for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:10 - Computing centiles for response_var_1.
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:25 - Computing log-probabilities for 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:25 - Computing log-probabilities for 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:25 - Computing log-probabilities for response_var_0.
-    Process: 3167 - 2026-10-27 14:44:25 - Computing log-probabilities for response_var_1.
-    Process: 3167 - 2026-10-27 14:44:25 - Computing yhat for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:11 - Computing centiles for response_var_0.
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:27 - Dataset "centile" created.
+    Sampling: []
+    Sampling: []
+    Sampling: []
+    Process: 2970 - 2026-12-02 17:29:13 - Computing log-probabilities for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:13 - Computing log-probabilities for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:13 - Computing log-probabilities for response_var_1.
+    Process: 2970 - 2026-12-02 17:29:13 - Computing log-probabilities for response_var_0.
+    Process: 2970 - 2026-12-02 17:29:13 - Computing yhat for 2 response variables.
+    Sampling: []
+    Sampling: []
+    Process: 2970 - 2026-12-02 17:29:14 - Dataset "centile" created.
         - 150 observations
         - 150 unique subjects
         - 1 covariates
@@ -904,24 +902,30 @@ Running command
         	batch_effect_0 (1)
     	batch_effect_1 (1)
         
-    Process: 3167 - 2026-10-27 14:44:27 - Computing centiles for 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:27 - Computing centiles for response_var_0.
+    Process: 2970 - 2026-12-02 17:29:14 - Computing centiles for 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:14 - Computing centiles for response_var_1.
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:28 - Computing centiles for response_var_1.
+    Process: 2970 - 2026-12-02 17:29:15 - Computing centiles for response_var_0.
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:30 - Harmonizing data on 2 response variables.
-    Process: 3167 - 2026-10-27 14:44:30 - Harmonizing data for response_var_0.
+    Process: 2970 - 2026-12-02 17:29:16 - Harmonizing data on 2 response variables.
+    Process: 2970 - 2026-12-02 17:29:16 - Harmonizing data for response_var_1.
     Sampling: []
     Sampling: []
-    Process: 3167 - 2026-10-27 14:44:30 - Harmonizing data for response_var_1.
+    Process: 2970 - 2026-12-02 17:29:17 - Harmonizing data for response_var_0.
     Sampling: []
     Sampling: []
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.4.0, but you are running v1.4.0. Loading this model in v1.4.0...
+      warnings.warn(
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.4.0, but you are running v1.4.0. Loading this model in v1.4.0...
+      warnings.warn(
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.4.0, but you are running v1.4.0. Loading this model in v1.4.0...
+      warnings.warn(
 

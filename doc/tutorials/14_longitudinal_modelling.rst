@@ -29,11 +29,11 @@ What you need
 What you will learn
 -------------------
 
--  what a longitudinal dataset and a correlation matrix look like,
--  how to compute **z-diff** and **z-gain (velocity model)**, and
-   whether they agree,
--  when to use which score,
--  how to plot **thrivelines** on normative centiles.
+- what a longitudinal dataset and a correlation matrix look like,
+- how to compute **z-diff** and **z-gain (velocity model)**, and whether
+  they agree,
+- when to use which score,
+- how to plot **thrivelines** on normative centiles.
 
 .. code:: ipython3
 
@@ -412,11 +412,11 @@ compute thrivelines.
 .. code:: text
 
     subjects
-    P000   -0.479059
-    P001   -2.467373
-    P002   -0.186780
-    P003    0.990796
-    P004   -0.404522
+    P000   -0.472908
+    P001   -2.456138
+    P002   -0.180398
+    P003    0.993759
+    P004   -0.397048
     Name: zdiff, dtype: float64
 
 
@@ -437,11 +437,11 @@ compute thrivelines.
 .. code:: text
 
     subjects
-    P000   -0.060133
-    P001   -2.685842
-    P002   -0.296639
-    P003    0.673875
-    P004    0.183253
+    P000   -0.053032
+    P001   -2.192981
+    P002   -0.261611
+    P003    0.550216
+    P004    0.161614
     Name: zgain, dtype: float64
 
 
@@ -505,32 +505,32 @@ everything in one table.
       <tbody>
         <tr>
           <th>C000</th>
-          <td>0.965918</td>
-          <td>0.685298</td>
+          <td>0.968879</td>
+          <td>0.559543</td>
           <td>control</td>
         </tr>
         <tr>
           <th>C001</th>
-          <td>-1.025966</td>
-          <td>-0.749019</td>
+          <td>-1.016524</td>
+          <td>-0.611572</td>
           <td>control</td>
         </tr>
         <tr>
           <th>C002</th>
-          <td>1.261810</td>
-          <td>0.143184</td>
+          <td>1.265963</td>
+          <td>0.116910</td>
           <td>control</td>
         </tr>
         <tr>
           <th>C003</th>
-          <td>-1.307466</td>
-          <td>-0.318350</td>
+          <td>-1.296759</td>
+          <td>-0.280759</td>
           <td>control</td>
         </tr>
         <tr>
           <th>C007</th>
-          <td>0.869395</td>
-          <td>0.045803</td>
+          <td>0.873417</td>
+          <td>0.037398</td>
           <td>control</td>
         </tr>
       </tbody>
@@ -581,7 +581,7 @@ we call a score *extreme* when it is beyond ±1.96 (dashed lines).
 
 .. code:: text
 
-    Spearman correlation: 0.90
+    Spearman correlation: 0.91
 
 
 
@@ -626,8 +626,8 @@ we call a score *extreme* when it is beyond ±1.96 (dashed lines).
         </tr>
         <tr>
           <th>patient</th>
-          <td>13</td>
-          <td>10</td>
+          <td>7</td>
+          <td>15</td>
           <td>0</td>
         </tr>
       </tbody>
@@ -648,8 +648,8 @@ blue line starts on a centile and runs one year forward. It shows the
 largest change (here: decline) a person starting there can have while
 still changing as expected:
 
--  **staying on or above a thriveline**: normal change,
--  **dropping below it**: unusually large decline (z-gain below −1.96).
+- **staying on or above a thriveline**: normal change,
+- **dropping below it**: unusually large decline (z-gain below −1.96).
 
 Below we draw the patient with the most negative z-gain (red) and the
 control with the most typical change (blue).

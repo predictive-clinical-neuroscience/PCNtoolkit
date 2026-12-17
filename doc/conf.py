@@ -115,7 +115,6 @@ exclude_patterns = [
     ".DS_Store",
     "**.ipynb_checkpoints",
     # Unfinished tutorials, kept out of the website until ready.
-    "tutorials/11_composite_basis_function.rst",
     "tutorials/16_correlation_matrix.rst",
 ]
 add_module_names = False
