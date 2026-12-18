@@ -47,6 +47,13 @@ from pytensor.tensor import as_tensor_variable  # type: ignore
 from pytensor.tensor.elemwise import Elemwise
 from pytensor.tensor.random.op import RandomVariable  # type: ignore
 
+try:
+    # pytensor>=3.4: the float rule is written inside the class
+    from pytensor.scalar.basic import _resolve_float_dtypes  # type: ignore
+except ImportError:
+    # pytensor<3.4: the float rule is passed in when instantiating the class
+    _resolve_float_dtypes = None
+
 # pylint: disable=arguments-differ
 
 # Constant that controls the accuracy of the finite difference approximation of dkv/dp
@@ -129,7 +136,11 @@ def m1m2(epsilon: float, delta: float) -> Tuple[float, float]:
 
 
 class Kv(BinaryScalarOp):
+    name = "kv"
     nfunc_spec = ("scipy.special.kv", 2, 1)
+    # for pytensor>=3.4, the float rule is written inside the class
+    if _resolve_float_dtypes is not None:
+        resolve_dtypes = _resolve_float_dtypes
 
     @staticmethod
     def st_impl(p: Union[float, int], x: Union[float, int]) -> float:
@@ -151,8 +162,10 @@ class Kv(BinaryScalarOp):
         return [gz * dfdp, grad_not_implemented(self, 1, "x")]  # type: ignore
 
 
-# Create operation instances
-kv = Kv(upgrade_to_float, name="kv")  # type:ignore
+if _resolve_float_dtypes is not None:  # pytensor>=3.4
+    kv = Kv()  # type: ignore
+else:  # pytensor<3.4
+    kv = Kv(upgrade_to_float, name="kv")  # type: ignore
 
 ##### Constants #####
 
