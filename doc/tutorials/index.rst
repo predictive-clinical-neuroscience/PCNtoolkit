@@ -12,6 +12,7 @@ Tutorials
    :maxdepth: 1
    :caption: Normative modelling
 
+   11_basis_functions
    02_BLR
    03_HBR_Normal
    04_HBR_SHASH

@@ -256,6 +256,14 @@ class Evaluator:
         data : NormData
             Data container with predictions and actual values. Must contain 'y' and 'Yhat' variables.
         """
+        Output.warning(
+            "This BIC assumes Gaussian errors with constant variance. It only uses "
+            "the predicted mean, not the predicted spread or shape (e.g. SHASH "
+            "skew and tails), so two models with the same mean but different "
+            "centiles get the same BIC. It also does not penalise models with more "
+            "parameters. We recommend not using it in your analyses for now. "
+            "See issue #603."
+        )
         for responsevar in data.response_var_list:
             resp_predict_data = data.sel(response_vars=responsevar)
             bic = self._evaluate_bic(resp_predict_data)

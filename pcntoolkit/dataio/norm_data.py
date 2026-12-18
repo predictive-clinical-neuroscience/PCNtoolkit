@@ -492,24 +492,31 @@ class NormData(xr.Dataset):
             data_vars["visits"] = (["observations"], dataframe[visits].to_numpy())
 
         coords["observations"] = list(np.arange(len(dataframe)))
-
         if response_vars is not None and len(response_vars) > 0:
             for respvar in response_vars:
                 if respvar not in dataframe.columns:
                     dataframe[respvar] = np.nan
+
+            response_data = dataframe[response_vars].to_numpy()
+            if response_data.dtype != np.float32:
+                response_data = response_data.astype(np.float64)
+
             data_vars["Y"] = (
                 ["observations", "response_vars"],
-                dataframe[response_vars].to_numpy(),
+                response_data,
             )
             coords["response_vars"] = response_vars
 
         if covariates is not None and len(covariates) > 0:
+            covariate_data = dataframe[covariates].to_numpy()
+            if covariate_data.dtype != np.float32:
+                covariate_data = covariate_data.astype(np.float64)
+
             data_vars["X"] = (
                 ["observations", "covariates"],
-                dataframe[covariates].to_numpy(),
+                covariate_data,
             )
             coords["covariates"] = covariates
-
         if batch_effects is not None and len(batch_effects) > 0:
             data_vars["batch_effects"] = (
                 ["observations", "batch_effect_dims"],
@@ -1931,16 +1938,27 @@ class NormData(xr.Dataset):
             )
 
     def save_results(self, save_dir: str) -> None:
-        """Saves the results (Z, centiles, logp, yhat, statistics) to disk
+        """Save the results (Z, centiles, logp, yhat, statistics) to disk.
 
-        Args:
-            save_dir (str): Where the results are saved. I.e.: {save_dir}/Z_fit_test.csv
+        Statistics are only saved if they exist, i.e. if the model was
+        evaluated (``NormativeModel(evaluate_model=True)``).
+
+        Parameters
+        ----------
+        save_dir : str
+            Where the results are saved, e.g. ``{save_dir}/Z_{name}.csv``.
+
+        Returns
+        -------
+        None
         """
         self.save_zscores(save_dir)
         self.save_centiles(save_dir)
         self.save_logp(save_dir)
         self.save_yhat(save_dir)
-        self.save_statistics(save_dir)
+        # Statistics are only saved if they exist
+        if "statistics" in self.data_vars:
+            self.save_statistics(save_dir)
 
     def load_results(self, save_dir: str) -> None:
         """Loads the results (Z, centiles, logp, Yhat, statistics) back into the data

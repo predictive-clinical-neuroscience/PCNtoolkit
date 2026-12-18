@@ -1,6 +1,6 @@
 [project]
 name = "pcntoolkit"
-version = "1.4.0"
+version = "1.4.1"
 description = "Predictive Clinical Neuroscience Toolkit"
 readme = "README.md"
 license = "GPL-3.0-only"
