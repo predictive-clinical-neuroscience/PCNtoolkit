@@ -232,3 +232,14 @@ Fix packaging issues (no missing files or folders)
 5. Recompute batch effects when splitting NormData
 6. Remove ":" from Runner folder names, so Runner works on Windows
 7. Warn once per version on model migration
+
+
+# Version 1.4.1
+
+**Bug fixes:**
+1. Support PyTensor >=3.4. (#705)
+2. Composite basis functions now use only the covariates you list. Set `include_untransformed=True` for the old behaviour. (#601)
+3. Fix crash when saving results with `evaluate_model=False` (#630)
+4. Fix BLR crash when `hyp0` is an array (#563)
+5. Fix crash when saving a model whose covariate column mixes integers and floats (#643)
+6. Warn that BIC is approximate and not recommended for analyses for now (#603)

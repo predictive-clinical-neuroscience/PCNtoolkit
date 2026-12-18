@@ -1,8 +1,8 @@
 cff-version: "1.2.0"
 message: "If you use this software, please cite it using the metadata below."
 title: "PCNtoolkit"
-version: "1.4.0"
-date-released: "2026-10-27"
+version: "1.4.1"
+date-released: "2026-12-18"
 doi: "10.5281/zenodo.7498917"
 authors:
   - family-names: "de Boer"
