@@ -12,6 +12,9 @@ class Messages:
         "Fitting and predicting {n_models} response variables."
     )
     FITTING_AND_PREDICTING_MODEL = "Fitting and predicting model for {model_name}."
+    NO_SAVE_DIR_SPECIFIED = (
+        "No save_dir given. Saving to the default folder:\n\t{save_dir}."
+    )
     SAVING_MODEL = "Saving model to:\n\t{save_dir}."
     SAVING_RESULTS = "Saving results to:\n\t{save_dir}."
     SAVING_STATISTICS = "Saving statistics to:\n\t{save_dir}."
@@ -19,6 +22,10 @@ class Messages:
     SAVING_ZSCORES = "Saving z-scores to:\n\t{save_dir}."
     TRANSFERRING_MODELS = "Transferring models on {n_models} response variables."
     TRANSFERRING_MODEL = "Transferring model for {model_name}."
+    BLR_TRANSFER_REESTIMATES_ALL = (
+        "The pretrained BLR has no batch effects in its mean (fixed_effect=False), "
+        "so all batch effects are re-estimated from the transfer data."
+    )
     COMPUTING_CENTILES = "Computing centiles for {n_models} response variables."
     COMPUTING_CENTILES_MODEL = "Computing centiles for {model_name}."
     COMPUTING_ZSCORES = "Computing z-scores for {n_models} response variables."
@@ -140,6 +147,10 @@ class Warnings:
         "batch_effects is not provided, setting self.batch_effects to zeros"
     )
     HBR_BATCH_EFFECTS_NOT_PROVIDED = BLR_BATCH_EFFECTS_NOT_PROVIDED
+    HBR_MCMC_KWARGS_DEPRECATED = (
+        "Passing {kwargs} directly to HBR(...) is deprecated. "
+        "Use HBR(inference_method=MCMC(...)) instead."
+    )
     ERROR_SUBMITTING_JOB = "Error submitting job {job_id}: {stderr}"
     NO_RESPONSE_VARS = "No response variables provided for dataset {dataset_name}. Please provide a list of response variables for which you want to fit or predict."
     RESPONSE_VAR_NOT_FOUND = "Response variable {response_var} not found in dataset {dataset_name}. Setting to NaN."
@@ -183,9 +194,17 @@ class Warnings:
         "Falling back to the default 'l-bfgs-b' optimizer. "
         "Please set optimizer='l-bfgs-b' to avoid this warning."
     )
+    MODEL_COMPARISON_NO_MCMC = (
+        "'{model_name}' model was not fitted with MCMC sampling, so its "
+        "comparison results may be inaccurate."
+    )
+    MODEL_COMPARISON_SKIPPED_RESPONSE_VARS = (
+        "Only response variables that are in the data and in every model are "
+        "compared. Skipped: {response_vars}."
+    )
     TRANSFER_DATA_FEWER_BATCH_EFFECTS = (
-        "Transfer data contain fewer batch effect levels than training data. "
-        "This may lead to biased results."
+        "Your transfer data don't have the batch effect(s): {batch_effects}, that "
+        "the pretrained model was trained with. This may lead to biased results."
     )
     MODEL_SAVED_WITH_NEWER_VERSION = (
         "This model was saved with PCNtoolkit v{saved_version}, "
@@ -260,6 +279,27 @@ class Errors:
         "HBR model is fitted but does not have idata. This should not happen."
     )
     ERROR_HBR_COULD_NOT_LOAD_IDATA = "Could not load idata from {path}"
+    ERROR_HBR_MCMC_KWARGS_AND_INFERENCE_METHOD = (
+        "The MCMC arguments {kwargs} have been provided directly to HBR instead of through the MCMC InferenceMethod, "
+        "while an InferenceMethod has also been provided. Only one of those can be provided. "
+        "Please specify the arguments only in the InferenceMethod object."
+    )
+    ERROR_HBR_FROM_ARGS_ONLY_MCMC = (
+        "Only inference_method='mcmc' is supported from command line arguments."
+    )
+    ERROR_HBR_INFERENCE_METHOD_STRING = (
+        "inference_method='{method}' as a string is not supported anymore. "
+        "Use one of the available classes instead like MCMC() or Laplace(), "
+        "e.g. HBR(inference_method=MCMC()). "
+        "Models fitted this way must be refitted."
+    )
+    ERROR_LOAD_PATH_NOT_STRING = "Load path must be a string (got {path_type})."
+    ERROR_LOAD_PATH_NOT_FOUND = "Load path {path} does not exist."
+    ERROR_HBR_FITTED_BUT_NO_DATA_TREE_PATH ="The model that you are trying to load is marked as fitted but does not contain a DataTree"
+    ERROR_HBR_LAPLACE_REQUIRES_PYMC_EXTRAS = (
+        "The Laplace inference method requires pymc-extras. It ships as a "
+        "dependency; reinstall it with: pip install 'pymc-extras>=0.11.0'"
+    )
     ERROR_UNKNOWN_MAPPING = "Unknown mapping ({mapping})"
     ERROR_UNKNOWN_DISTRIBUTION = "Unknown distribution ({dist_name})"
     ERROR_SOURCE_ARRAY_NOT_FOUND = (
@@ -271,6 +311,9 @@ class Errors:
     ERROR_WRONG_TYPE = "{name} must be {expected}."
     ERROR_DATA_MUST_BE_1D = (
         "Data must be a 1D array or a N-dimensional array with a single column"
+    )
+    ERROR_DATA_IS_ZERO_VARIANCE = (
+        "Data must have non-zero variance"
     )
     ERROR_BATCH_EFFECTS_NOT_LIST = (
         "Items of the batch_effect dict be a list or a string, not {batch_effect_type}"
@@ -289,6 +332,22 @@ class Errors:
     ERROR_Y_NOT_FOUND = "y not found in data"
     HBR_MODEL_NOT_FITTED = "HBR model is not fitted"
     ERROR_BLR_TRANSFER_NOT_IMPLEMENTED = "BLR transfer not implemented"
+    ERROR_BLR_TRANSFER_TOO_FEW_SUBJECTS = (
+        "Cannot transfer: each combination of batch effects needs at least "
+        "{min_subjects} subjects. Too few for: {batch_effects}."
+    )
+    ERROR_BLR_TRANSFER_UNSEEN_BATCH_EFFECTS = (
+        "No subjects for {batch_effects} in the transfer data, so they "
+        "cannot be predicted."
+    )
+    ERROR_TRANSFER_UNKNOWN_REESTIMATE = (
+        "Cannot re-estimate {unknown}: the batch effects of the transfer data "
+        "are {batch_effects}."
+    )
+    ERROR_TRANSFER_REESTIMATE_NOT_IMPLEMENTED = (
+        "reestimate_batch_effects is only implemented for BLR. HBR transfer "
+        "re-estimates all batch effects (see issue #387)."
+    )
     ERROR_MULTIPLE_COVARIATE_DIMS = (
         "Multiple covariate dimensions found: {covariate_dims}"
     )

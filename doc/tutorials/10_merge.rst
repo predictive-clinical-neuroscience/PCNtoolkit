@@ -68,7 +68,7 @@ Imports
 
 .. code:: text
 
-    /tmp/ipykernel_3202/1734914761.py:18: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
+    /tmp/ipykernel_3013/1734914761.py:18: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
       pd.options.mode.chained_assignment = None
 
 
@@ -159,10 +159,10 @@ Part 1: Train a model at each remote location
 Each remote location trains its own normative model independently,
 without sharing any data. Crucially, the two model types are different:
 
--  **Location 1** uses an ``HBR`` (PCNtoolkit defaults: Normal
-   likelihood, B-spline basis for μ and σ, random intercept for μ).
--  **Location 2** uses a ``BLR`` with a non-linear warp applied to the
-   response variable, allowing it to capture non-Gaussian distributions.
+- **Location 1** uses an ``HBR`` (PCNtoolkit defaults: Normal
+  likelihood, B-spline basis for μ and σ, random intercept for μ).
+- **Location 2** uses a ``BLR`` with a non-linear warp applied to the
+  response variable, allowing it to capture non-Gaussian distributions.
 
 Train the Location 1 model (HBR)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -173,6 +173,13 @@ Train the Location 1 model (HBR)
         HBR(progressbar=False), save_dir="../out/models/location1_model"
     )
     location1_model.fit_predict(location1_train, location1_test);
+
+
+.. code:: text
+
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 3013 - 2026-12-02 17:29:23 - Passing ['progressbar'] directly to HBR(...) is deprecated. Use HBR(inference_method=MCMC(...)) instead.
+      warnings.warn(message, category)
+
 
 Train the Location 2 model (BLR)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -265,6 +272,15 @@ first model in the list, the merged model here will be an ``HBR``.
     # Load the model from disk (could also use the model that we just fitted, but this just shows that you can easily load and merge two models)
     fitted_location1_model = NormativeModel.load(location1_model.save_dir)
     fitted_location2_model = NormativeModel.load(location2_model.save_dir)
+
+
+.. code:: text
+
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.4.0, but you are running v1.4.0. Loading this model in v1.4.0...
+      warnings.warn(
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.4.0, but you are running v1.4.0. Loading this model in v1.4.0...
+      warnings.warn(
+
 
 .. code:: ipython3
 

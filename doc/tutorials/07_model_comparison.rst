@@ -40,7 +40,7 @@ Compare normative models
 
 .. code:: text
 
-    /tmp/ipykernel_3031/1627229480.py:28: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
+    /tmp/ipykernel_2845/1627229480.py:28: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
       pd.options.mode.chained_assignment = None  # default='warn'
 
 
@@ -64,12 +64,12 @@ Compare normative models
 
 .. code:: text
 
-    Process: 3031 - 2026-10-27 14:41:23 - Removed 0 NANs
-    Process: 3031 - 2026-10-27 14:41:23 - Dataset "fcon1000" created.
+    Process: 2845 - 2026-12-02 17:27:07 - Removed 0 NANs
+    Process: 2845 - 2026-12-02 17:27:07 - Dataset "fcon1000" created.
         - 1078 observations
         - 1078 unique subjects
         - 1 covariates
-        - 217 response variables
+        - 213 response variables
         - 2 batch effects:
         	sex (2)
     	site (23)
@@ -149,6 +149,13 @@ Compare normative models
         # The scaler to use for the output data. Can be either one of "standardize", "minmax", "robminmax", "none"
         outscaler="standardize",
     )
+
+
+.. code:: text
+
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 2845 - 2026-12-02 17:27:07 - Passing ['draws', 'tune', 'cores', 'chains', 'nuts_sampler', 'progressbar'] directly to HBR(...) is deprecated. Use HBR(inference_method=MCMC(...)) instead.
+      warnings.warn(message, category)
+
 
 .. code:: ipython3
 
@@ -240,64 +247,64 @@ Compare normative models
 
 .. code:: text
 
-    Process: 3031 - 2026-10-27 14:41:23 - Fitting models on 2 response variables.
-    Process: 3031 - 2026-10-27 14:41:23 - Fitting model for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:41:43 - Fitting model for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:41:55 - Saving model to:
+    Process: 2845 - 2026-12-02 17:27:07 - Fitting models on 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:07 - Fitting model for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:27:22 - Fitting model for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:27:31 - Saving model to:
     	resources/compare_hbr/model1.
-    Process: 3031 - 2026-10-27 14:41:55 - Making predictions on 2 response variables.
-    Process: 3031 - 2026-10-27 14:41:55 - Computing z-scores for 2 response variables.
-    Process: 3031 - 2026-10-27 14:41:55 - Computing z-scores for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:41:56 - Computing z-scores for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:41:56 - Computing centiles for 2 response variables.
-    Process: 3031 - 2026-10-27 14:41:56 - Computing centiles for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:41:58 - Computing centiles for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:00 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:00 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:00 - Computing log-probabilities for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:01 - Computing log-probabilities for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:02 - Computing yhat for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:02 - Making predictions on 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:02 - Computing z-scores for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:02 - Computing z-scores for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:03 - Computing z-scores for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:03 - Computing centiles for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:03 - Computing centiles for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:04 - Computing centiles for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:05 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:05 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:05 - Computing log-probabilities for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:06 - Computing log-probabilities for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:06 - Computing yhat for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:06 - Fitting models on 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:06 - Fitting model for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:26 - Fitting model for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:39 - Saving model to:
+    Process: 2845 - 2026-12-02 17:27:31 - Making predictions on 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:31 - Computing z-scores for 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:31 - Computing z-scores for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:27:32 - Computing z-scores for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:27:32 - Computing centiles for 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:32 - Computing centiles for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:27:33 - Computing centiles for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:27:35 - Computing log-probabilities for 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:35 - Computing log-probabilities for 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:35 - Computing log-probabilities for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:27:36 - Computing log-probabilities for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:27:36 - Computing yhat for 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:37 - Making predictions on 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:37 - Computing z-scores for 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:37 - Computing z-scores for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:27:37 - Computing z-scores for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:27:37 - Computing centiles for 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:37 - Computing centiles for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:27:38 - Computing centiles for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:27:39 - Computing log-probabilities for 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:39 - Computing log-probabilities for 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:39 - Computing log-probabilities for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:27:39 - Computing log-probabilities for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:27:39 - Computing yhat for 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:40 - Fitting models on 2 response variables.
+    Process: 2845 - 2026-12-02 17:27:40 - Fitting model for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:27:54 - Fitting model for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:28:03 - Saving model to:
     	resources/compare_hbr/model2.
-    Process: 3031 - 2026-10-27 14:42:39 - Making predictions on 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:39 - Computing z-scores for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:39 - Computing z-scores for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:40 - Computing z-scores for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:41 - Computing centiles for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:41 - Computing centiles for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:43 - Computing centiles for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:46 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:46 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:46 - Computing log-probabilities for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:47 - Computing log-probabilities for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:48 - Computing yhat for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:49 - Making predictions on 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:49 - Computing z-scores for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:49 - Computing z-scores for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:49 - Computing z-scores for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:50 - Computing centiles for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:50 - Computing centiles for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:52 - Computing centiles for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:54 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:54 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:54 - Computing log-probabilities for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:54 - Computing log-probabilities for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:54 - Computing yhat for 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:04 - Making predictions on 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:04 - Computing z-scores for 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:04 - Computing z-scores for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:28:05 - Computing z-scores for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:28:05 - Computing centiles for 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:05 - Computing centiles for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:28:07 - Computing centiles for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:28:09 - Computing log-probabilities for 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:09 - Computing log-probabilities for 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:09 - Computing log-probabilities for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:28:10 - Computing log-probabilities for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:28:10 - Computing yhat for 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:11 - Making predictions on 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:11 - Computing z-scores for 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:11 - Computing z-scores for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:28:12 - Computing z-scores for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:28:12 - Computing centiles for 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:12 - Computing centiles for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:28:13 - Computing centiles for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:28:15 - Computing log-probabilities for 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:15 - Computing log-probabilities for 2 response variables.
+    Process: 2845 - 2026-12-02 17:28:15 - Computing log-probabilities for Right-Lateral-Ventricle.
+    Process: 2845 - 2026-12-02 17:28:15 - Computing log-probabilities for WM-hypointensities.
+    Process: 2845 - 2026-12-02 17:28:15 - Computing yhat for 2 response variables.
 
 
 
@@ -861,11 +868,11 @@ Compare normative models
         Y                  (observations, response_vars) float64 3kB 2.721e+03 .....
         X                  (observations, covariates) float64 2kB 63.0 ... 23.0
         batch_effects      (observations, batch_effect_dims) &lt;U17 29kB &#x27;F&#x27; ... &#x27;Q...
-        Z                  (observations, response_vars) float64 3kB 0.5234 ... 1...
+        Z                  (observations, response_vars) float64 3kB 0.5288 ... 1...
         baseline_logp      (observations, response_vars) float64 3kB -3.66 ... -1...
-        logp               (observations, response_vars) float64 3kB -1.692 ... -...
-        Yhat               (observations, response_vars) float64 3kB 1.959e+03 .....
-        statistics         (response_vars, statistic) float64 208B 0.3665 ... 1.444
+        logp               (observations, response_vars) float64 3kB -1.678 ... -...
+        Yhat               (observations, response_vars) float64 3kB 1.949e+03 .....
+        statistics         (response_vars, statistic) float64 208B 0.3671 ... 1.445
         centiles           (centile, observations, response_vars) float64 17kB -4...
     Attributes:
         real_ids:                       True
@@ -874,8 +881,8 @@ Compare normative models
         unique_batch_effects:           {np.str_(&#x27;sex&#x27;): [&#x27;M&#x27;, &#x27;F&#x27;], np.str_(&#x27;sit...
         batch_effect_counts:            defaultdict(&lt;function NormData.register_b...
         covariate_ranges:               {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 7.88, &#x27;max&#x27;: 85.0}}
-        batch_effect_covariate_ranges:  {np.str_(&#x27;sex&#x27;): {&#x27;M&#x27;: {np.str_(&#x27;age&#x27;): {...</pre><div class='xr-wrap' style='display:none'><div class='xr-header'><div class='xr-obj-type'>xarray.NormData</div></div><ul class='xr-sections'><li class='xr-section-item'><input id='section-9e1ec263-c423-40d7-aae8-59b2911afc08' class='xr-section-summary-in' type='checkbox' disabled /><label for='section-9e1ec263-c423-40d7-aae8-59b2911afc08' class='xr-section-summary'>Dimensions:</label><div class='xr-section-inline-details'><ul class='xr-dim-list'><li><span class='xr-has-index'>observations</span>: 216</li><li><span class='xr-has-index'>response_vars</span>: 2</li><li><span class='xr-has-index'>covariates</span>: 1</li><li><span class='xr-has-index'>batch_effect_dims</span>: 2</li><li><span class='xr-has-index'>statistic</span>: 13</li><li><span class='xr-has-index'>centile</span>: 5</li></ul></div></li><li class='xr-section-item'><input id='section-bc6c125e-0a56-4414-ab1d-1e73ac2a3238' class='xr-section-summary-in' type='checkbox' checked /><label for='section-bc6c125e-0a56-4414-ab1d-1e73ac2a3238' class='xr-section-summary' title='Expand/collapse section'>Coordinates: <span>(6)</span></label><div class='xr-section-inline-details'></div><div class='xr-section-details'><ul class='xr-var-list'><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>observations</span></div><div class='xr-var-dims'>(observations)</div><div class='xr-var-dtype'>int64</div><div class='xr-var-preview xr-preview'>756 769 692 616 ... 751 470 1043</div><input id='attrs-993fb056-d5bb-41d6-bf43-36263d87dae1' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-993fb056-d5bb-41d6-bf43-36263d87dae1' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-6e47ce78-bbae-4e0e-af0e-1ded12d1a88a' class='xr-var-data-in' type='checkbox'><label for='data-6e47ce78-bbae-4e0e-af0e-1ded12d1a88a' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([ 756,  769,  692, ...,  751,  470, 1043], shape=(216,))</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>response_vars</span></div><div class='xr-var-dims'>(response_vars)</div><div class='xr-var-dtype'>&lt;U23</div><div class='xr-var-preview xr-preview'>&#x27;WM-hypointensities&#x27; &#x27;Right-Late...</div><input id='attrs-b7a470a0-f6b7-4250-accb-c9796dd04db3' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-b7a470a0-f6b7-4250-accb-c9796dd04db3' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-f8b60440-0412-41a2-940b-c4d7a96c076e' class='xr-var-data-in' type='checkbox'><label for='data-f8b60440-0412-41a2-940b-c4d7a96c076e' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([&#x27;WM-hypointensities&#x27;, &#x27;Right-Lateral-Ventricle&#x27;], dtype=&#x27;&lt;U23&#x27;)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>covariates</span></div><div class='xr-var-dims'>(covariates)</div><div class='xr-var-dtype'>&lt;U3</div><div class='xr-var-preview xr-preview'>&#x27;age&#x27;</div><input id='attrs-cf109487-2ce6-4830-8048-6cf46c0d5922' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-cf109487-2ce6-4830-8048-6cf46c0d5922' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-e3591aa2-55b5-4753-a720-34bfc20c62dc' class='xr-var-data-in' type='checkbox'><label for='data-e3591aa2-55b5-4753-a720-34bfc20c62dc' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([&#x27;age&#x27;], dtype=&#x27;&lt;U3&#x27;)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>batch_effect_dims</span></div><div class='xr-var-dims'>(batch_effect_dims)</div><div class='xr-var-dtype'>&lt;U4</div><div class='xr-var-preview xr-preview'>&#x27;sex&#x27; &#x27;site&#x27;</div><input id='attrs-de2359de-4d8a-4cde-9c22-360abbdf4e14' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-de2359de-4d8a-4cde-9c22-360abbdf4e14' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-6fe65562-d988-414d-a532-16c022c0ac13' class='xr-var-data-in' type='checkbox'><label for='data-6fe65562-d988-414d-a532-16c022c0ac13' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([&#x27;sex&#x27;, &#x27;site&#x27;], dtype=&#x27;&lt;U4&#x27;)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>statistic</span></div><div class='xr-var-dims'>(statistic)</div><div class='xr-var-dtype'>&lt;U8</div><div class='xr-var-preview xr-preview'>&#x27;EXPV&#x27; &#x27;Kurtosis&#x27; ... &#x27;Skewness&#x27;</div><input id='attrs-3b3df224-9ace-4f24-a760-9cb4a4abc0f9' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-3b3df224-9ace-4f24-a760-9cb4a4abc0f9' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-3aeebed3-b6f2-423c-b257-44061c71e958' class='xr-var-data-in' type='checkbox'><label for='data-3aeebed3-b6f2-423c-b257-44061c71e958' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([&#x27;EXPV&#x27;, &#x27;Kurtosis&#x27;, &#x27;MACE&#x27;, &#x27;MAPE&#x27;, &#x27;MLL&#x27;, &#x27;MSLL&#x27;, &#x27;R2&#x27;, &#x27;RMSE&#x27;, &#x27;Rho&#x27;,
-           &#x27;Rho_p&#x27;, &#x27;SMSE&#x27;, &#x27;ShapiroW&#x27;, &#x27;Skewness&#x27;], dtype=&#x27;&lt;U8&#x27;)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>centile</span></div><div class='xr-var-dims'>(centile)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>0.05 0.25 0.5 0.75 0.95</div><input id='attrs-37d7e3bc-a0f6-4be3-8b7b-af5d5022aacb' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-37d7e3bc-a0f6-4be3-8b7b-af5d5022aacb' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-1c95c8ba-bc11-4c84-a59a-1d97b09ac3a6' class='xr-var-data-in' type='checkbox'><label for='data-1c95c8ba-bc11-4c84-a59a-1d97b09ac3a6' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([0.05, 0.25, 0.5 , 0.75, 0.95])</pre></div></li></ul></div></li><li class='xr-section-item'><input id='section-1fbb511c-7191-49e9-be8e-6c5c3f39e764' class='xr-section-summary-in' type='checkbox' checked /><label for='section-1fbb511c-7191-49e9-be8e-6c5c3f39e764' class='xr-section-summary' title='Expand/collapse section'>Data variables: <span>(10)</span></label><div class='xr-section-inline-details'></div><div class='xr-section-details'><ul class='xr-var-list'><li class='xr-var-item'><div class='xr-var-name'><span>subject_ids</span></div><div class='xr-var-dims'>(observations)</div><div class='xr-var-dtype'>object</div><div class='xr-var-preview xr-preview'>&#x27;Munchen_sub96752&#x27; ... &#x27;Queensla...</div><input id='attrs-816bdc33-c6fc-40f2-9c83-e08f4278a371' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-816bdc33-c6fc-40f2-9c83-e08f4278a371' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-ed020f21-d114-401a-a63f-d32289304432' class='xr-var-data-in' type='checkbox'><label for='data-ed020f21-d114-401a-a63f-d32289304432' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([&#x27;Munchen_sub96752&#x27;, &#x27;NewYork_a_sub18638&#x27;, &#x27;Leiden_2200_sub87320&#x27;,
+        batch_effect_covariate_ranges:  {np.str_(&#x27;sex&#x27;): {&#x27;M&#x27;: {np.str_(&#x27;age&#x27;): {...</pre><div class='xr-wrap' style='display:none'><div class='xr-header'><div class='xr-obj-type'>xarray.NormData</div></div><ul class='xr-sections'><li class='xr-section-item'><input id='section-6778bc98-d099-4e2e-a135-8ff480a63636' class='xr-section-summary-in' type='checkbox' disabled /><label for='section-6778bc98-d099-4e2e-a135-8ff480a63636' class='xr-section-summary'>Dimensions:</label><div class='xr-section-inline-details'><ul class='xr-dim-list'><li><span class='xr-has-index'>observations</span>: 216</li><li><span class='xr-has-index'>response_vars</span>: 2</li><li><span class='xr-has-index'>covariates</span>: 1</li><li><span class='xr-has-index'>batch_effect_dims</span>: 2</li><li><span class='xr-has-index'>statistic</span>: 13</li><li><span class='xr-has-index'>centile</span>: 5</li></ul></div></li><li class='xr-section-item'><input id='section-3d2c8717-5dab-4b55-8770-12bb9a439072' class='xr-section-summary-in' type='checkbox' checked /><label for='section-3d2c8717-5dab-4b55-8770-12bb9a439072' class='xr-section-summary' title='Expand/collapse section'>Coordinates: <span>(6)</span></label><div class='xr-section-inline-details'></div><div class='xr-section-details'><ul class='xr-var-list'><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>observations</span></div><div class='xr-var-dims'>(observations)</div><div class='xr-var-dtype'>int64</div><div class='xr-var-preview xr-preview'>756 769 692 616 ... 751 470 1043</div><input id='attrs-1880bb0a-246d-4c0e-9d38-e25f2f8c5f14' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-1880bb0a-246d-4c0e-9d38-e25f2f8c5f14' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-3bbcfcef-bb76-4db5-9ffa-768bab7779b0' class='xr-var-data-in' type='checkbox'><label for='data-3bbcfcef-bb76-4db5-9ffa-768bab7779b0' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([ 756,  769,  692, ...,  751,  470, 1043], shape=(216,))</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>response_vars</span></div><div class='xr-var-dims'>(response_vars)</div><div class='xr-var-dtype'>&lt;U23</div><div class='xr-var-preview xr-preview'>&#x27;WM-hypointensities&#x27; &#x27;Right-Late...</div><input id='attrs-a6161eef-e347-4d21-afa0-fd8deddc667e' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-a6161eef-e347-4d21-afa0-fd8deddc667e' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-e085a70f-3061-49d0-a46a-a4a0346a253b' class='xr-var-data-in' type='checkbox'><label for='data-e085a70f-3061-49d0-a46a-a4a0346a253b' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([&#x27;WM-hypointensities&#x27;, &#x27;Right-Lateral-Ventricle&#x27;], dtype=&#x27;&lt;U23&#x27;)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>covariates</span></div><div class='xr-var-dims'>(covariates)</div><div class='xr-var-dtype'>&lt;U3</div><div class='xr-var-preview xr-preview'>&#x27;age&#x27;</div><input id='attrs-df3211d1-12e5-4a5d-9a16-5df5b6a9a6ed' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-df3211d1-12e5-4a5d-9a16-5df5b6a9a6ed' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-daaa35c5-dde3-47d3-8c37-208a06a2f435' class='xr-var-data-in' type='checkbox'><label for='data-daaa35c5-dde3-47d3-8c37-208a06a2f435' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([&#x27;age&#x27;], dtype=&#x27;&lt;U3&#x27;)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>batch_effect_dims</span></div><div class='xr-var-dims'>(batch_effect_dims)</div><div class='xr-var-dtype'>&lt;U4</div><div class='xr-var-preview xr-preview'>&#x27;sex&#x27; &#x27;site&#x27;</div><input id='attrs-044ddf93-ec81-4b70-947e-85e009e2fb85' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-044ddf93-ec81-4b70-947e-85e009e2fb85' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-2445838c-432f-4bdd-91b8-b6ac2b2752fa' class='xr-var-data-in' type='checkbox'><label for='data-2445838c-432f-4bdd-91b8-b6ac2b2752fa' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([&#x27;sex&#x27;, &#x27;site&#x27;], dtype=&#x27;&lt;U4&#x27;)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>statistic</span></div><div class='xr-var-dims'>(statistic)</div><div class='xr-var-dtype'>&lt;U8</div><div class='xr-var-preview xr-preview'>&#x27;EXPV&#x27; &#x27;Kurtosis&#x27; ... &#x27;Skewness&#x27;</div><input id='attrs-77521144-6498-415c-9b7f-803665f8a79a' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-77521144-6498-415c-9b7f-803665f8a79a' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-585595fa-6706-4d92-b8d5-3c0774bf7ee2' class='xr-var-data-in' type='checkbox'><label for='data-585595fa-6706-4d92-b8d5-3c0774bf7ee2' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([&#x27;EXPV&#x27;, &#x27;Kurtosis&#x27;, &#x27;MACE&#x27;, &#x27;MAPE&#x27;, &#x27;MLL&#x27;, &#x27;MSLL&#x27;, &#x27;R2&#x27;, &#x27;RMSE&#x27;, &#x27;Rho&#x27;,
+           &#x27;Rho_p&#x27;, &#x27;SMSE&#x27;, &#x27;ShapiroW&#x27;, &#x27;Skewness&#x27;], dtype=&#x27;&lt;U8&#x27;)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span class='xr-has-index'>centile</span></div><div class='xr-var-dims'>(centile)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>0.05 0.25 0.5 0.75 0.95</div><input id='attrs-bfd0dfea-33fe-4504-a721-8bda21edf097' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-bfd0dfea-33fe-4504-a721-8bda21edf097' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-9728c3b7-e39c-403e-8468-ee2ca5607d86' class='xr-var-data-in' type='checkbox'><label for='data-9728c3b7-e39c-403e-8468-ee2ca5607d86' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([0.05, 0.25, 0.5 , 0.75, 0.95])</pre></div></li></ul></div></li><li class='xr-section-item'><input id='section-a5744d60-32e9-467f-a569-b9abea158ada' class='xr-section-summary-in' type='checkbox' checked /><label for='section-a5744d60-32e9-467f-a569-b9abea158ada' class='xr-section-summary' title='Expand/collapse section'>Data variables: <span>(10)</span></label><div class='xr-section-inline-details'></div><div class='xr-section-details'><ul class='xr-var-list'><li class='xr-var-item'><div class='xr-var-name'><span>subject_ids</span></div><div class='xr-var-dims'>(observations)</div><div class='xr-var-dtype'>object</div><div class='xr-var-preview xr-preview'>&#x27;Munchen_sub96752&#x27; ... &#x27;Queensla...</div><input id='attrs-9d80701f-4ff3-48b0-9cf6-20dfe1bd14d9' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-9d80701f-4ff3-48b0-9cf6-20dfe1bd14d9' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-a75f197f-9032-42bd-888f-9a4572387e28' class='xr-var-data-in' type='checkbox'><label for='data-a75f197f-9032-42bd-888f-9a4572387e28' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([&#x27;Munchen_sub96752&#x27;, &#x27;NewYork_a_sub18638&#x27;, &#x27;Leiden_2200_sub87320&#x27;,
            &#x27;ICBM_sub47658&#x27;, &#x27;AnnArbor_b_sub45569&#x27;, &#x27;Beijing_Zang_sub18960&#x27;,
            &#x27;Leiden_2200_sub18456&#x27;, &#x27;Berlin_Margulies_sub27711&#x27;,
            &#x27;Beijing_Zang_sub87776&#x27;, &#x27;Milwaukee_b_sub63196&#x27;,
@@ -915,7 +922,7 @@ Compare normative models
            &#x27;AnnArbor_b_sub30250&#x27;, &#x27;Berlin_Margulies_sub86111&#x27;,
            &#x27;Beijing_Zang_sub89592&#x27;, &#x27;Beijing_Zang_sub68012&#x27;,
            &#x27;NewYork_a_sub50559&#x27;, &#x27;Munchen_sub66933&#x27;,
-           &#x27;Cambridge_Buckner_sub59729&#x27;, &#x27;Queensland_sub86245&#x27;], dtype=object)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>Y</span></div><div class='xr-var-dims'>(observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>2.721e+03 1.289e+04 ... 1.07e+04</div><input id='attrs-ea64dab9-1554-4e90-a98d-2c4d181a913a' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-ea64dab9-1554-4e90-a98d-2c4d181a913a' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-c89af9dd-3cbb-4a44-91da-ac3edd201031' class='xr-var-data-in' type='checkbox'><label for='data-c89af9dd-3cbb-4a44-91da-ac3edd201031' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ 2721.4, 12891.6],
+           &#x27;Cambridge_Buckner_sub59729&#x27;, &#x27;Queensland_sub86245&#x27;], dtype=object)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>Y</span></div><div class='xr-var-dims'>(observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>2.721e+03 1.289e+04 ... 1.07e+04</div><input id='attrs-97ddcaab-dff1-4c3a-a15f-e407d0090577' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-97ddcaab-dff1-4c3a-a15f-e407d0090577' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-831aff3c-c7d2-4637-a122-e628583f7a36' class='xr-var-data-in' type='checkbox'><label for='data-831aff3c-c7d2-4637-a122-e628583f7a36' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ 2721.4, 12891.6],
            [ 1143.1,  9919.1],
            [  955.8,  7477.3],
            [ 1473.9, 14302.1],
@@ -955,7 +962,7 @@ Compare normative models
            [  604.7,  7590.8],
            [ 2343.2, 17192.3],
            [ 2721.7,  6086. ],
-           [  703.5, 10700.3]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>X</span></div><div class='xr-var-dims'>(observations, covariates)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>63.0 23.27 22.0 ... 72.0 23.0 23.0</div><input id='attrs-2cf38527-b70e-4b27-b682-d93b92c57cd2' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-2cf38527-b70e-4b27-b682-d93b92c57cd2' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-8b3444c6-ead0-4ef4-9640-b53d34984ceb' class='xr-var-data-in' type='checkbox'><label for='data-8b3444c6-ead0-4ef4-9640-b53d34984ceb' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[63.  ],
+           [  703.5, 10700.3]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>X</span></div><div class='xr-var-dims'>(observations, covariates)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>63.0 23.27 22.0 ... 72.0 23.0 23.0</div><input id='attrs-3917b86d-129e-408f-b78e-ea84da50b8fc' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-3917b86d-129e-408f-b78e-ea84da50b8fc' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-1f4d2325-ed6b-403f-99bf-d859887df002' class='xr-var-data-in' type='checkbox'><label for='data-1f4d2325-ed6b-403f-99bf-d859887df002' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[63.  ],
            [23.27],
            [22.  ],
            [42.  ],
@@ -995,7 +1002,7 @@ Compare normative models
            [22.79],
            [72.  ],
            [23.  ],
-           [23.  ]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>batch_effects</span></div><div class='xr-var-dims'>(observations, batch_effect_dims)</div><div class='xr-var-dtype'>&lt;U17</div><div class='xr-var-preview xr-preview'>&#x27;F&#x27; &#x27;Munchen&#x27; ... &#x27;M&#x27; &#x27;Queensland&#x27;</div><input id='attrs-be9beeba-3a07-45e6-b829-08a1338df1e7' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-be9beeba-3a07-45e6-b829-08a1338df1e7' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-83398e82-8877-4f07-8220-b5d04a7e57fc' class='xr-var-data-in' type='checkbox'><label for='data-83398e82-8877-4f07-8220-b5d04a7e57fc' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[&#x27;F&#x27;, &#x27;Munchen&#x27;],
+           [23.  ]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>batch_effects</span></div><div class='xr-var-dims'>(observations, batch_effect_dims)</div><div class='xr-var-dtype'>&lt;U17</div><div class='xr-var-preview xr-preview'>&#x27;F&#x27; &#x27;Munchen&#x27; ... &#x27;M&#x27; &#x27;Queensland&#x27;</div><input id='attrs-7be436ba-885a-4dd2-8969-d2fc98859ee2' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-7be436ba-885a-4dd2-8969-d2fc98859ee2' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-be11ef30-ec52-4f60-af5c-d66cdd02ea7d' class='xr-var-data-in' type='checkbox'><label for='data-be11ef30-ec52-4f60-af5c-d66cdd02ea7d' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[&#x27;F&#x27;, &#x27;Munchen&#x27;],
            [&#x27;M&#x27;, &#x27;NewYork_a&#x27;],
            [&#x27;F&#x27;, &#x27;Leiden_2200&#x27;],
            [&#x27;M&#x27;, &#x27;ICBM&#x27;],
@@ -1035,47 +1042,47 @@ Compare normative models
            [&#x27;M&#x27;, &#x27;NewYork_a&#x27;],
            [&#x27;M&#x27;, &#x27;Munchen&#x27;],
            [&#x27;M&#x27;, &#x27;Cambridge_Buckner&#x27;],
-           [&#x27;M&#x27;, &#x27;Queensland&#x27;]], dtype=&#x27;&lt;U17&#x27;)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>Z</span></div><div class='xr-var-dims'>(observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>0.5234 0.1936 ... -1.066 1.178</div><input id='attrs-edc8e0f2-38da-45ad-80d1-fd29f564d822' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-edc8e0f2-38da-45ad-80d1-fd29f564d822' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-53f9c3ba-8361-4f9c-842a-7229945b12ad' class='xr-var-data-in' type='checkbox'><label for='data-53f9c3ba-8361-4f9c-842a-7229945b12ad' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ 5.23355760e-01,  1.93629315e-01],
-           [ 3.13566152e-02,  9.78786159e-01],
-           [ 2.92926781e-01,  2.58236201e-01],
-           [ 4.30369289e-02,  1.50812350e+00],
-           [-8.72741489e-01, -1.12236425e+00],
-           [-8.06138716e-01, -6.46518460e-01],
-           [ 5.20102164e-01,  3.58601191e+00],
-           [ 6.65075585e-02, -5.88591771e-01],
-           [-8.55642417e-01,  6.33219652e-01],
-           [-9.51465399e-01, -4.58957118e-01],
-           [ 1.12781985e+00, -1.07525724e+00],
-           [-8.12759798e-01, -3.38341540e-01],
-           [ 1.06369917e+00, -3.59817655e-01],
-           [ 1.81291215e+00, -6.82129159e-01],
-           [ 1.05218063e+00, -1.19059272e+00],
-           [-1.43697562e+00, -7.65337917e-01],
-           [-6.34997428e-01,  4.30783988e-01],
-           [-4.29758619e-01,  4.94565357e-01],
-           [-4.47526102e-01, -2.06486913e-01],
-           [ 1.26445464e+00, -3.83873502e-01],
+           [&#x27;M&#x27;, &#x27;Queensland&#x27;]], dtype=&#x27;&lt;U17&#x27;)</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>Z</span></div><div class='xr-var-dims'>(observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>0.5288 0.195 ... -1.071 1.181</div><input id='attrs-49fa7c46-7222-4410-ac7f-639ff4c58f75' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-49fa7c46-7222-4410-ac7f-639ff4c58f75' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-37bbfb80-71a4-4b90-9d20-4751a33e5d9b' class='xr-var-data-in' type='checkbox'><label for='data-37bbfb80-71a4-4b90-9d20-4751a33e5d9b' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ 5.28833755e-01,  1.94990898e-01],
+           [ 2.69158739e-02,  9.81490877e-01],
+           [ 2.96570354e-01,  2.58973333e-01],
+           [ 4.50835346e-02,  1.50256325e+00],
+           [-8.75231760e-01, -1.11773000e+00],
+           [-8.06836263e-01, -6.43541874e-01],
+           [ 5.22393882e-01,  3.58550724e+00],
+           [ 6.04086719e-02, -5.86404117e-01],
+           [-8.54654707e-01,  6.35021448e-01],
+           [-9.45721856e-01, -4.61050494e-01],
+           [ 1.12713709e+00, -1.07320002e+00],
+           [-8.11084663e-01, -3.39389142e-01],
+           [ 1.06429114e+00, -3.58055150e-01],
+           [ 1.81273061e+00, -6.81109041e-01],
+           [ 1.05291633e+00, -1.18982647e+00],
+           [-1.43949112e+00, -7.64413751e-01],
+           [-6.38118828e-01,  4.31582066e-01],
+           [-4.28373639e-01,  4.95795490e-01],
+           [-4.43252422e-01, -2.08722136e-01],
+           [ 1.26346405e+00, -3.85528820e-01],
     ...
-           [ 2.15695028e-01, -1.43222656e-01],
-           [ 2.24138192e+00, -7.83355316e-01],
-           [-1.39506442e+00,  9.47529197e-02],
-           [-6.45790639e-01,  1.47333995e-01],
-           [-9.03709541e-01,  4.21245135e-01],
-           [ 2.53091922e-01,  9.82028646e-02],
-           [-8.25738435e-01, -3.87417108e-01],
-           [ 1.80181377e-01, -5.38304255e-01],
-           [ 2.31318589e+00,  1.00437330e+00],
-           [-6.87868001e-01,  1.32830814e+00],
-           [-3.11993099e-01,  2.70052858e-01],
-           [-1.52841732e+00, -2.01206407e-01],
-           [-4.08154644e-01,  2.62969493e-01],
-           [-3.10289380e-01, -1.47628795e-01],
-           [-5.40382573e-01,  8.84730925e-01],
-           [-1.56894501e+00, -4.20865867e-01],
-           [-1.38601894e+00,  2.12535248e-01],
-           [-4.31710959e-01,  2.45098293e-01],
-           [ 3.59988068e+00, -2.41554023e-01],
-           [-1.06637287e+00,  1.17798071e+00]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>baseline_logp</span></div><div class='xr-var-dims'>(observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>-3.66 -2.043 ... -0.9959 -1.366</div><input id='attrs-1a41c73e-5dcf-41dc-a170-f36300803634' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-1a41c73e-5dcf-41dc-a170-f36300803634' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-843cd2be-8512-4c82-b014-f0aa9d82b3db' class='xr-var-data-in' type='checkbox'><label for='data-843cd2be-8512-4c82-b014-f0aa9d82b3db' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ -3.66025491,  -2.04288507],
+           [ 2.11990251e-01, -1.42901226e-01],
+           [ 2.23851724e+00, -7.83595521e-01],
+           [-1.39681936e+00,  9.55590047e-02],
+           [-6.48575335e-01,  1.47205871e-01],
+           [-9.12346570e-01,  4.21661345e-01],
+           [ 2.51336648e-01,  9.36538883e-02],
+           [-8.26769625e-01, -3.87123630e-01],
+           [ 1.73790724e-01, -5.36298294e-01],
+           [ 2.31146863e+00,  1.00548589e+00],
+           [-6.86366361e-01,  1.32950621e+00],
+           [-3.14475848e-01,  2.76904570e-01],
+           [-1.53015781e+00, -2.00255264e-01],
+           [-4.09136401e-01,  2.69438765e-01],
+           [-3.16846267e-01, -1.45753056e-01],
+           [-5.40743255e-01,  8.86596653e-01],
+           [-1.56851912e+00, -4.18071225e-01],
+           [-1.39046845e+00,  2.15715345e-01],
+           [-4.26872884e-01,  2.40600987e-01],
+           [ 3.59750135e+00, -2.40953279e-01],
+           [-1.07119374e+00,  1.18111243e+00]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>baseline_logp</span></div><div class='xr-var-dims'>(observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>-3.66 -2.043 ... -0.9959 -1.366</div><input id='attrs-0917dbf5-14b2-4fd0-af9e-528bfd829285' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-0917dbf5-14b2-4fd0-af9e-528bfd829285' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-c84c7060-d0ac-46e4-ba12-149bca85e5c3' class='xr-var-data-in' type='checkbox'><label for='data-c84c7060-d0ac-46e4-ba12-149bca85e5c3' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ -3.66025491,  -2.04288507],
            [ -0.62929369,  -1.20018059],
            [ -0.72099829,  -0.94007561],
            [ -0.70127013,  -2.64484182],
@@ -1115,134 +1122,134 @@ Compare normative models
            [ -1.1509269 ,  -0.94352785],
            [ -2.31442671,  -4.28458605],
            [ -3.66147746,  -0.96619251],
-           [ -0.99591923,  -1.36569557]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>logp</span></div><div class='xr-var-dims'>(observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>-1.692 -1.346 ... -0.7575 -1.387</div><input id='attrs-938baddc-6adc-4004-bab9-0ae3b90110a9' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-938baddc-6adc-4004-bab9-0ae3b90110a9' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-b3b31d19-576a-4b9d-8f72-cf8f0ea6975f' class='xr-var-data-in' type='checkbox'><label for='data-b3b31d19-576a-4b9d-8f72-cf8f0ea6975f' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ -1.69246251,  -1.34558609],
-           [ -0.16498886,  -1.15212078],
-           [ -0.23586344,  -0.69117224],
-           [ -0.6971005 ,  -2.16182547],
-           [ -1.9012316 ,  -1.93361137],
-           [ -0.48101346,  -0.86746931],
-           [ -0.33980089,  -7.06618334],
-           [ -0.19385493,  -0.93871182],
-           [ -0.53914065,  -0.80145396],
-           [ -1.45144039,  -1.20753539],
-           [ -0.82901737,  -1.153852  ],
-           [ -0.50992316,  -0.74026695],
-           [ -0.75772664,  -0.63933983],
-           [ -1.81613289,  -0.97470768],
-           [ -0.96294522,  -1.63811925],
-           [ -1.22226318,  -0.9100962 ],
-           [ -0.36625453,  -0.7250273 ],
-           [ -0.30993849,  -0.67296085],
-           [ -0.47976374,  -0.94081314],
-           [ -1.05199711,  -0.60352953],
+           [ -0.99591923,  -1.36569557]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>logp</span></div><div class='xr-var-dims'>(observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>-1.678 -1.337 ... -0.7212 -1.34</div><input id='attrs-0b1140fe-e469-4d99-8826-2474a45782a9' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-0b1140fe-e469-4d99-8826-2474a45782a9' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-99acfd37-9ba6-4d6a-bf58-8a56e4f08726' class='xr-var-data-in' type='checkbox'><label for='data-99acfd37-9ba6-4d6a-bf58-8a56e4f08726' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ -1.67795728,  -1.33713671],
+           [ -0.16376742,  -1.14463862],
+           [ -0.2311795 ,  -0.68802545],
+           [ -0.69564   ,  -2.12422122],
+           [ -1.8925789 ,  -1.9006148 ],
+           [ -0.47817692,  -0.86410614],
+           [ -0.32950041,  -6.61128477],
+           [ -0.19287074,  -0.92790983],
+           [ -0.53581041,  -0.80132669],
+           [ -1.43073281,  -1.20428424],
+           [ -0.82280432,  -1.14647996],
+           [ -0.48911965,  -0.73751836],
+           [ -0.75443   ,  -0.63799046],
+           [ -1.78655184,  -0.97187799],
+           [ -0.94785196,  -1.62232752],
+           [ -1.18433825,  -0.89823601],
+           [ -0.3649611 ,  -0.72427865],
+           [ -0.30846065,  -0.67188248],
+           [ -0.47193621,  -0.9406237 ],
+           [ -1.04322366,  -0.60236846],
     ...
-           [ -0.21585931,  -0.63462293],
-           [ -2.70724892,  -0.88256008],
-           [ -1.13752468,  -0.63582496],
-           [ -0.39720978,  -0.75029802],
-           [ -0.6140376 ,  -0.83985711],
-           [ -1.96106965,  -1.530203  ],
-           [ -0.5020883 ,  -0.70388168],
-           [ -0.23546498,  -0.95590381],
-           [ -2.9073943 ,  -1.3223473 ],
-           [ -0.45442502,  -1.43403626],
-           [ -0.26832432,  -0.63896735],
-           [ -1.33262563,  -0.6515953 ],
-           [ -0.32775835,  -0.61391532],
-           [ -0.22868516,  -0.72593937],
-           [ -0.31955245,  -0.99337655],
-           [ -1.38713918,  -0.77536461],
-           [ -1.12767794,  -0.68196486],
-           [ -1.99090147,  -1.54008772],
-           [ -6.64150136,  -0.68753944],
-           [ -0.75749333,  -1.38692925]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>Yhat</span></div><div class='xr-var-dims'>(observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>1.959e+03 1.182e+04 ... 7.222e+03</div><input id='attrs-e508176b-2fa5-4eda-96a9-6007dd8ee650' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-e508176b-2fa5-4eda-96a9-6007dd8ee650' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-6e9070e2-6965-4a92-a819-00083fbfd933' class='xr-var-data-in' type='checkbox'><label for='data-6e9070e2-6965-4a92-a819-00083fbfd933' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ 1959.03896134, 11823.18532051],
-           [ 1131.18391493,  7007.04345567],
-           [  844.23815825,  6735.78065621],
-           [ 1445.62441596,  7976.41591871],
-           [ 2030.83974088, 10275.02340367],
-           [ 1176.2817654 ,  6939.39543654],
-           [ 1006.86818154,  7861.71048053],
-           [  569.69534881,  6892.84589883],
-           [ 1012.31380636,  5519.85082631],
-           [ 1267.08581825,  7816.96956828],
-           [ 1177.01381663,  6634.44670995],
-           [  910.48429281,  6299.97024594],
-           [ 1014.619617  ,  5406.68359813],
-           [ 1213.98972105,  5764.51712579],
-           [ 1325.87754664,  7832.08257727],
-           [ 1013.81094444,  6121.22489834],
-           [ 1451.91632196,  7485.67550781],
-           [ 1019.01999486,  5282.73356518],
-           [ 1203.2404411 ,  7820.72573491],
-           [ 1208.19805562,  5008.24880122],
+           [ -0.21270518,  -0.63304937],
+           [ -2.66760609,  -0.87984091],
+           [ -1.12656817,  -0.63603972],
+           [ -0.38381026,  -0.75005882],
+           [ -0.58059943,  -0.83269099],
+           [ -1.9535475 ,  -1.52019983],
+           [ -0.50012541,  -0.70340879],
+           [ -0.23254883,  -0.94785424],
+           [ -2.8155493 ,  -1.3152724 ],
+           [ -0.4515833 ,  -1.42694552],
+           [ -0.26565846,  -0.63739485],
+           [ -1.31883025,  -0.65135532],
+           [ -0.32291955,  -0.61119681],
+           [ -0.22764724,  -0.72410238],
+           [ -0.31839151,  -0.99190588],
+           [ -1.37186596,  -0.77373442],
+           [ -1.10558266,  -0.68287984],
+           [ -1.98022707,  -1.52959734],
+           [ -6.49506248,  -0.68734903],
+           [ -0.72116877,  -1.33953988]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>Yhat</span></div><div class='xr-var-dims'>(observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>1.949e+03 1.182e+04 ... 7.211e+03</div><input id='attrs-0c5d4c4a-b7d6-4c5d-8eb2-6f33b614dfbc' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-0c5d4c4a-b7d6-4c5d-8eb2-6f33b614dfbc' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-ecd5163f-565d-4353-9113-9de36b430a67' class='xr-var-data-in' type='checkbox'><label for='data-ecd5163f-565d-4353-9113-9de36b430a67' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ 1949.49335387, 11822.15068863],
+           [ 1132.89644501,  6997.23013565],
+           [  842.74297078,  6733.73849854],
+           [ 1444.3326598 ,  7987.34676254],
+           [ 2035.81307092, 10248.23039765],
+           [ 1176.50185841,  6931.86740362],
+           [ 1005.82569623,  7859.79182003],
+           [  571.96961939,  6887.9798259 ],
+           [ 1012.01038529,  5514.27950302],
+           [ 1263.32059699,  7833.22315018],
+           [ 1177.13440022,  6629.21800643],
+           [  909.91297267,  6303.13480866],
+           [ 1014.25365527,  5402.10082996],
+           [ 1214.25674411,  5763.78743121],
+           [ 1325.564983  ,  7836.60270068],
+           [ 1014.98680362,  6119.05805646],
+           [ 1453.11385761,  7482.6875629 ],
+           [ 1018.56481508,  5279.34950656],
+           [ 1201.36737609,  7830.62998518],
+           [ 1208.35707944,  5012.5857152 ],
     ...
-           [  702.62936302,  6108.46363846],
-           [ 1359.67235206,  6494.14364779],
-           [ 1289.52212233,  6257.91239598],
-           [ 1685.71606456,  6246.01902211],
-           [ 1161.76772573,  8067.09266608],
-           [ 3222.79973474, 15183.95808994],
-           [ 1194.73651813,  5481.38105165],
-           [  752.96371235,  8187.32360869],
-           [ 1182.19897835,  7264.47273615],
-           [ 1019.01999486,  5282.73356518],
-           [ 1456.39931484,  6247.58333582],
-           [ 1289.52212233,  6257.91239598],
-           [ 1298.40549307,  4895.87019104],
-           [  556.08213852,  6777.17003396],
-           [ 1174.70800599,  6747.61393814],
-           [ 1017.71797532,  5789.14432308],
-           [ 1129.79936896,  6966.99065471],
-           [ 3248.94286303, 15562.71410623],
-           [ 1358.94030083,  6799.09237437],
-           [ 1107.21534922,  7222.32542764]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>statistics</span></div><div class='xr-var-dims'>(response_vars, statistic)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>0.3665 1.087 ... 0.8928 1.444</div><input id='attrs-b3d1f1ed-21d1-496f-b259-310e8f124f34' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-b3d1f1ed-21d1-496f-b259-310e8f124f34' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-98ed93a6-b48e-466e-9e00-391976e14370' class='xr-var-data-in' type='checkbox'><label for='data-98ed93a6-b48e-466e-9e00-391976e14370' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ 3.66526997e-01,  1.08748099e+00,  1.60835397e-01,
-             3.41710376e-01,  7.96290943e-01, -3.22978097e-01,
-             3.63680145e-01,  4.82791388e+02,  4.93359877e-01,
-             1.18980230e-14,  6.36319855e-01,  9.69384571e-01,
-             7.25827842e-01],
-           [ 1.96060979e-01,  2.62971790e+00,  1.77431043e-01,
-             4.23603067e-01,  1.35193758e+00, -8.26831575e-02,
-             1.95347400e-01,  3.50832809e+03,  2.61962444e-01,
-             9.78100213e-05,  8.04652600e-01,  8.92788657e-01,
-             1.44369350e+00]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>centiles</span></div><div class='xr-var-dims'>(centile, observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>-460.5 2.725e+03 ... 1.208e+04</div><input id='attrs-d3d208c7-165a-4a29-904a-36c0778a95b0' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-d3d208c7-165a-4a29-904a-36c0778a95b0' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-a81b7137-4527-4f69-906d-c8e82718f743' class='xr-var-data-in' type='checkbox'><label for='data-a81b7137-4527-4f69-906d-c8e82718f743' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[[ -460.49944199,  2725.09429405],
-            [  508.3785299 ,  2109.51035281],
-            [  217.10270927,  2012.97062951],
+           [  704.01879567,  6107.85583084],
+           [ 1360.52101464,  6495.23602109],
+           [ 1290.23311266,  6255.57038643],
+           [ 1686.79506063,  6245.66889779],
+           [ 1164.87247203,  8065.65011417],
+           [ 3227.44841606, 15217.28319446],
+           [ 1195.1950192 ,  5481.36137266],
+           [  755.42791093,  8182.87420025],
+           [ 1183.22704267,  7256.52342916],
+           [ 1018.56481508,  5279.34950656],
+           [ 1457.41158931,  6228.13292737],
+           [ 1290.23311266,  6255.57038643],
+           [ 1298.84200417,  4878.2644275 ],
+           [  558.52140065,  6772.16835212],
+           [ 1174.89113023,  6741.39667949],
+           [ 1017.42191097,  5781.95794277],
+           [ 1131.51857534,  6957.37754511],
+           [ 3238.77909249, 15599.90997356],
+           [ 1359.88847282,  6797.88541828],
+           [ 1108.91012522,  7210.85863916]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>statistics</span></div><div class='xr-var-dims'>(response_vars, statistic)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>0.3671 1.088 ... 0.8926 1.445</div><input id='attrs-601e1b05-e741-4dab-983d-455175bef8c8' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-601e1b05-e741-4dab-983d-455175bef8c8' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-e350358e-8f85-4450-8f71-6f526f7f2ef8' class='xr-var-data-in' type='checkbox'><label for='data-e350358e-8f85-4450-8f71-6f526f7f2ef8' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[ 3.67068431e-01,  1.08782592e+00,  1.60835397e-01,
+             3.41771869e-01,  7.80912158e-01, -3.38356882e-01,
+             3.64151306e-01,  4.82612614e+02,  4.93437880e-01,
+             1.17674045e-14,  6.35848694e-01,  9.69372642e-01,
+             7.25329725e-01],
+           [ 1.96401894e-01,  2.63379932e+00,  1.77431043e-01,
+             4.23279654e-01,  1.32991974e+00, -1.04701002e-01,
+             1.95668042e-01,  3.50762901e+03,  2.62538836e-01,
+             9.42851101e-05,  8.04331958e-01,  8.92552015e-01,
+             1.44538772e+00]])</pre></div></li><li class='xr-var-item'><div class='xr-var-name'><span>centiles</span></div><div class='xr-var-dims'>(centile, observations, response_vars)</div><div class='xr-var-dtype'>float64</div><div class='xr-var-preview xr-preview'>-471.9 2.722e+03 ... 1.207e+04</div><input id='attrs-074f0a26-8c9f-40a0-8a19-6ba22a0b3a65' class='xr-var-attrs-in' type='checkbox' disabled><label for='attrs-074f0a26-8c9f-40a0-8a19-6ba22a0b3a65' title='Show/Hide attributes'><svg class='icon xr-icon-file-text2'><use xlink:href='#icon-file-text2'></use></svg></label><input id='data-cda4cc74-dad8-4d56-a7d6-988fd3241687' class='xr-var-data-in' type='checkbox'><label for='data-cda4cc74-dad8-4d56-a7d6-988fd3241687' title='Show/Hide data repr'><svg class='icon xr-icon-database'><use xlink:href='#icon-database'></use></svg></label><div class='xr-var-attrs'><dl class='xr-attrs'></dl></div><div class='xr-var-data'><pre>array([[[ -471.92650326,  2721.73532807],
+            [  510.10470822,  2096.51732149],
+            [  215.52176903,  2008.59677341],
             ...,
-            [ -235.235747  ,  4476.15980649],
-            [  735.69153317,  1939.33452548],
-            [  483.96658156,  2362.56757875]],
+            [ -245.8388388 ,  4514.54565992],
+            [  736.63269006,  1935.12104694],
+            [  485.65434246,  2348.09426781]],
     
-           [[  966.88146689,  8092.4161851 ],
-            [  875.79593287,  4998.75783985],
-            [  587.07458734,  4799.14209887],
+           [[  956.56434925,  8090.42843526],
+            [  877.51405956,  4987.64064535],
+            [  585.54423604,  4796.14380343],
             ...,
-            [ 1820.21831161, 11016.55442513],
-            [ 1103.370505  ,  4806.29690382],
-            [  851.64555339,  5229.52995709]],
+            [ 1809.87439271, 11054.23825893],
+            [ 1104.31580037,  4803.85709117],
+            [  853.33745277,  5216.83031205]],
     
-           [[ 1959.03896134, 11823.18532051],
-            [ 1131.18391493,  7007.04345567],
-            [  844.23815825,  6735.78065621],
+           [[ 1949.49335387, 11822.15068863],
+            [ 1132.89644501,  6997.23013565],
+            [  842.74297078,  6733.73849854],
             ...,
-            [ 3248.94286303, 15562.71410623],
-            [ 1358.94030083,  6799.09237437],
-            [ 1107.21534922,  7222.32542764]],
+            [ 3238.77909249, 15599.90997356],
+            [ 1359.88847282,  6797.88541828],
+            [ 1108.91012522,  7210.85863916]],
     
-           [[ 2951.19645579, 15553.95445592],
-            [ 1386.57189699,  9015.32907148],
-            [ 1101.40172915,  8672.41921354],
+           [[ 2942.4223585 , 15553.872942  ],
+            [ 1388.27883046,  9006.81962595],
+            [ 1099.94170552,  8671.33319366],
             ...,
-            [ 4677.66741446, 20108.87378734],
-            [ 1614.51009666,  8791.88784492],
-            [ 1362.78514505,  9215.12089819]],
+            [ 4667.68379227, 20145.58168819],
+            [ 1615.46114526,  8791.91374539],
+            [ 1364.48279766,  9204.88696627]],
     
-           [[ 4378.57736467, 20921.27634697],
-            [ 1753.98929997, 11904.57655853],
-            [ 1471.37360722, 11458.5906829 ],
+           [[ 4370.91321101, 20922.56604919],
+            [ 1755.6881818 , 11897.94294981],
+            [ 1469.96417253, 11458.88022367],
             ...,
-            [ 6733.12147307, 26649.26840598],
-            [ 1982.18906849, 11658.85022326],
-            [ 1730.46411688, 12082.08327653]]], shape=(5, 216, 2))</pre></div></li></ul></div></li><li class='xr-section-item'><input id='section-4ffe003e-c4e7-4ba3-b6dc-1aaa678d2dca' class='xr-section-summary-in' type='checkbox' checked /><label for='section-4ffe003e-c4e7-4ba3-b6dc-1aaa678d2dca' class='xr-section-summary' title='Expand/collapse section'>Attributes: <span>(7)</span></label><div class='xr-section-inline-details'></div><div class='xr-section-details'><dl class='xr-attrs'><dt><span>real_ids :</span></dt><dd>True</dd><dt><span>is_scaled :</span></dt><dd>False</dd><dt><span>name :</span></dt><dd>fcon1000_test</dd><dt><span>unique_batch_effects :</span></dt><dd>{np.str_(&#x27;sex&#x27;): [&#x27;M&#x27;, &#x27;F&#x27;], np.str_(&#x27;site&#x27;): [&#x27;AnnArbor_a&#x27;, &#x27;AnnArbor_b&#x27;, &#x27;Atlanta&#x27;, &#x27;Baltimore&#x27;, &#x27;Bangor&#x27;, &#x27;Beijing_Zang&#x27;, &#x27;Berlin_Margulies&#x27;, &#x27;Cambridge_Buckner&#x27;, &#x27;Cleveland&#x27;, &#x27;ICBM&#x27;, &#x27;Leiden_2180&#x27;, &#x27;Leiden_2200&#x27;, &#x27;Milwaukee_b&#x27;, &#x27;Munchen&#x27;, &#x27;NewYork_a&#x27;, &#x27;NewYork_a_ADHD&#x27;, &#x27;Newark&#x27;, &#x27;Oulu&#x27;, &#x27;Oxford&#x27;, &#x27;PaloAlto&#x27;, &#x27;Pittsburgh&#x27;, &#x27;Queensland&#x27;, &#x27;SaintLouis&#x27;]}</dd><dt><span>batch_effect_counts :</span></dt><dd>defaultdict(&lt;function NormData.register_batch_effects.&lt;locals&gt;.&lt;lambda&gt; at 0x7f32011e34c0&gt;, {np.str_(&#x27;sex&#x27;): {&#x27;M&#x27;: 489, &#x27;F&#x27;: 589}, np.str_(&#x27;site&#x27;): {&#x27;AnnArbor_a&#x27;: 24, &#x27;AnnArbor_b&#x27;: 32, &#x27;Atlanta&#x27;: 28, &#x27;Baltimore&#x27;: 23, &#x27;Bangor&#x27;: 20, &#x27;Beijing_Zang&#x27;: 198, &#x27;Berlin_Margulies&#x27;: 26, &#x27;Cambridge_Buckner&#x27;: 198, &#x27;Cleveland&#x27;: 31, &#x27;ICBM&#x27;: 85, &#x27;Leiden_2180&#x27;: 12, &#x27;Leiden_2200&#x27;: 19, &#x27;Milwaukee_b&#x27;: 46, &#x27;Munchen&#x27;: 15, &#x27;NewYork_a&#x27;: 83, &#x27;NewYork_a_ADHD&#x27;: 25, &#x27;Newark&#x27;: 19, &#x27;Oulu&#x27;: 102, &#x27;Oxford&#x27;: 22, &#x27;PaloAlto&#x27;: 17, &#x27;Pittsburgh&#x27;: 3, &#x27;Queensland&#x27;: 19, &#x27;SaintLouis&#x27;: 31}})</dd><dt><span>covariate_ranges :</span></dt><dd>{np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 7.88, &#x27;max&#x27;: 85.0}}</dd><dt><span>batch_effect_covariate_ranges :</span></dt><dd>{np.str_(&#x27;sex&#x27;): {&#x27;M&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 9.21, &#x27;max&#x27;: 78.0}}, &#x27;F&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 7.88, &#x27;max&#x27;: 85.0}}}, np.str_(&#x27;site&#x27;): {&#x27;AnnArbor_a&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 13.41, &#x27;max&#x27;: 40.98}}, &#x27;AnnArbor_b&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 19.0, &#x27;max&#x27;: 79.0}}, &#x27;Atlanta&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 22.0, &#x27;max&#x27;: 57.0}}, &#x27;Baltimore&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.0, &#x27;max&#x27;: 40.0}}, &#x27;Bangor&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 19.0, &#x27;max&#x27;: 38.0}}, &#x27;Beijing_Zang&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 18.0, &#x27;max&#x27;: 26.0}}, &#x27;Berlin_Margulies&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 23.0, &#x27;max&#x27;: 44.0}}, &#x27;Cambridge_Buckner&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 18.0, &#x27;max&#x27;: 30.0}}, &#x27;Cleveland&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 24.0, &#x27;max&#x27;: 60.0}}, &#x27;ICBM&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 19.0, &#x27;max&#x27;: 85.0}}, &#x27;Leiden_2180&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.0, &#x27;max&#x27;: 27.0}}, &#x27;Leiden_2200&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 18.0, &#x27;max&#x27;: 28.0}}, &#x27;Milwaukee_b&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 44.0, &#x27;max&#x27;: 65.0}}, &#x27;Munchen&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 63.0, &#x27;max&#x27;: 74.0}}, &#x27;NewYork_a&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 7.88, &#x27;max&#x27;: 49.16}}, &#x27;NewYork_a_ADHD&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.69, &#x27;max&#x27;: 50.9}}, &#x27;Newark&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 21.0, &#x27;max&#x27;: 39.0}}, &#x27;Oulu&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.0, &#x27;max&#x27;: 23.0}}, &#x27;Oxford&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.0, &#x27;max&#x27;: 35.0}}, &#x27;PaloAlto&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 22.0, &#x27;max&#x27;: 46.0}}, &#x27;Pittsburgh&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 25.0, &#x27;max&#x27;: 47.0}}, &#x27;Queensland&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.0, &#x27;max&#x27;: 34.0}}, &#x27;SaintLouis&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 21.0, &#x27;max&#x27;: 29.0}}}}</dd></dl></div></li></ul></div></div>
+            [ 6723.39702378, 26685.2742872 ],
+            [ 1983.14425558, 11660.64978963],
+            [ 1732.16590798, 12073.6230105 ]]], shape=(5, 216, 2))</pre></div></li></ul></div></li><li class='xr-section-item'><input id='section-4de67a1c-4748-4b2b-968f-592bcb371f93' class='xr-section-summary-in' type='checkbox' checked /><label for='section-4de67a1c-4748-4b2b-968f-592bcb371f93' class='xr-section-summary' title='Expand/collapse section'>Attributes: <span>(7)</span></label><div class='xr-section-inline-details'></div><div class='xr-section-details'><dl class='xr-attrs'><dt><span>real_ids :</span></dt><dd>True</dd><dt><span>is_scaled :</span></dt><dd>False</dd><dt><span>name :</span></dt><dd>fcon1000_test</dd><dt><span>unique_batch_effects :</span></dt><dd>{np.str_(&#x27;sex&#x27;): [&#x27;M&#x27;, &#x27;F&#x27;], np.str_(&#x27;site&#x27;): [&#x27;AnnArbor_a&#x27;, &#x27;AnnArbor_b&#x27;, &#x27;Atlanta&#x27;, &#x27;Baltimore&#x27;, &#x27;Bangor&#x27;, &#x27;Beijing_Zang&#x27;, &#x27;Berlin_Margulies&#x27;, &#x27;Cambridge_Buckner&#x27;, &#x27;Cleveland&#x27;, &#x27;ICBM&#x27;, &#x27;Leiden_2180&#x27;, &#x27;Leiden_2200&#x27;, &#x27;Milwaukee_b&#x27;, &#x27;Munchen&#x27;, &#x27;NewYork_a&#x27;, &#x27;NewYork_a_ADHD&#x27;, &#x27;Newark&#x27;, &#x27;Oulu&#x27;, &#x27;Oxford&#x27;, &#x27;PaloAlto&#x27;, &#x27;Pittsburgh&#x27;, &#x27;Queensland&#x27;, &#x27;SaintLouis&#x27;]}</dd><dt><span>batch_effect_counts :</span></dt><dd>defaultdict(&lt;function NormData.register_batch_effects.&lt;locals&gt;.&lt;lambda&gt; at 0x7c7849bfb6a0&gt;, {np.str_(&#x27;sex&#x27;): {&#x27;M&#x27;: 489, &#x27;F&#x27;: 589}, np.str_(&#x27;site&#x27;): {&#x27;AnnArbor_a&#x27;: 24, &#x27;AnnArbor_b&#x27;: 32, &#x27;Atlanta&#x27;: 28, &#x27;Baltimore&#x27;: 23, &#x27;Bangor&#x27;: 20, &#x27;Beijing_Zang&#x27;: 198, &#x27;Berlin_Margulies&#x27;: 26, &#x27;Cambridge_Buckner&#x27;: 198, &#x27;Cleveland&#x27;: 31, &#x27;ICBM&#x27;: 85, &#x27;Leiden_2180&#x27;: 12, &#x27;Leiden_2200&#x27;: 19, &#x27;Milwaukee_b&#x27;: 46, &#x27;Munchen&#x27;: 15, &#x27;NewYork_a&#x27;: 83, &#x27;NewYork_a_ADHD&#x27;: 25, &#x27;Newark&#x27;: 19, &#x27;Oulu&#x27;: 102, &#x27;Oxford&#x27;: 22, &#x27;PaloAlto&#x27;: 17, &#x27;Pittsburgh&#x27;: 3, &#x27;Queensland&#x27;: 19, &#x27;SaintLouis&#x27;: 31}})</dd><dt><span>covariate_ranges :</span></dt><dd>{np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 7.88, &#x27;max&#x27;: 85.0}}</dd><dt><span>batch_effect_covariate_ranges :</span></dt><dd>{np.str_(&#x27;sex&#x27;): {&#x27;M&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 9.21, &#x27;max&#x27;: 78.0}}, &#x27;F&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 7.88, &#x27;max&#x27;: 85.0}}}, np.str_(&#x27;site&#x27;): {&#x27;AnnArbor_a&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 13.41, &#x27;max&#x27;: 40.98}}, &#x27;AnnArbor_b&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 19.0, &#x27;max&#x27;: 79.0}}, &#x27;Atlanta&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 22.0, &#x27;max&#x27;: 57.0}}, &#x27;Baltimore&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.0, &#x27;max&#x27;: 40.0}}, &#x27;Bangor&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 19.0, &#x27;max&#x27;: 38.0}}, &#x27;Beijing_Zang&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 18.0, &#x27;max&#x27;: 26.0}}, &#x27;Berlin_Margulies&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 23.0, &#x27;max&#x27;: 44.0}}, &#x27;Cambridge_Buckner&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 18.0, &#x27;max&#x27;: 30.0}}, &#x27;Cleveland&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 24.0, &#x27;max&#x27;: 60.0}}, &#x27;ICBM&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 19.0, &#x27;max&#x27;: 85.0}}, &#x27;Leiden_2180&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.0, &#x27;max&#x27;: 27.0}}, &#x27;Leiden_2200&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 18.0, &#x27;max&#x27;: 28.0}}, &#x27;Milwaukee_b&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 44.0, &#x27;max&#x27;: 65.0}}, &#x27;Munchen&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 63.0, &#x27;max&#x27;: 74.0}}, &#x27;NewYork_a&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 7.88, &#x27;max&#x27;: 49.16}}, &#x27;NewYork_a_ADHD&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.69, &#x27;max&#x27;: 50.9}}, &#x27;Newark&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 21.0, &#x27;max&#x27;: 39.0}}, &#x27;Oulu&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.0, &#x27;max&#x27;: 23.0}}, &#x27;Oxford&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.0, &#x27;max&#x27;: 35.0}}, &#x27;PaloAlto&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 22.0, &#x27;max&#x27;: 46.0}}, &#x27;Pittsburgh&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 25.0, &#x27;max&#x27;: 47.0}}, &#x27;Queensland&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 20.0, &#x27;max&#x27;: 34.0}}, &#x27;SaintLouis&#x27;: {np.str_(&#x27;age&#x27;): {&#x27;min&#x27;: 21.0, &#x27;max&#x27;: 29.0}}}}</dd></dl></div></li></ul></div></div>
 
 
 
@@ -1258,126 +1265,29 @@ Compare normative models
         "model1": "resources/compare_hbr/model1",
         "model2": "resources/compare_hbr/model2",
     }
-    comparison = compare_hbr_models(dct)
+    # The models are scored on the data they were fitted on
+    comparison = compare_hbr_models(dct, train)
 
 
 .. code:: text
 
-    Process: 3031 - 2026-10-27 14:42:55 - Dataset "synthesized" created.
-        - 92 observations
-        - 92 unique subjects
-        - 1 covariates
-        - 2 response variables
-        - 2 batch effects:
-        	sex (2)
-    	site (20)
-        
-    Process: 3031 - 2026-10-27 14:42:55 - Synthesizing data for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:55 - Synthesizing data for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:56 - Synthesizing data for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:56 - Making predictions on 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:56 - Computing z-scores for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:56 - Computing z-scores for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:56 - Computing z-scores for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:56 - Computing centiles for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:56 - Computing centiles for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:58 - Computing centiles for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:42:59 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:59 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:42:59 - Computing log-probabilities for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:42:59 - Computing log-probabilities for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:43:00 - Computing yhat for 2 response variables.
-    Process: 3031 - 2026-10-27 14:43:00 - Dataset "synthesized" created.
-        - 92 observations
-        - 92 unique subjects
-        - 1 covariates
-        - 2 response variables
-        - 2 batch effects:
-        	sex (2)
-    	site (17)
-        
-    Process: 3031 - 2026-10-27 14:43:00 - Synthesizing data for 2 response variables.
-    Process: 3031 - 2026-10-27 14:43:00 - Synthesizing data for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:43:01 - Synthesizing data for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:43:01 - Making predictions on 2 response variables.
-    Process: 3031 - 2026-10-27 14:43:01 - Computing z-scores for 2 response variables.
-    Process: 3031 - 2026-10-27 14:43:01 - Computing z-scores for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:43:01 - Computing z-scores for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:43:02 - Computing centiles for 2 response variables.
-    Process: 3031 - 2026-10-27 14:43:02 - Computing centiles for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:43:04 - Computing centiles for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:43:06 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:43:06 - Computing log-probabilities for 2 response variables.
-    Process: 3031 - 2026-10-27 14:43:06 - Computing log-probabilities for WM-hypointensities.
-    Process: 3031 - 2026-10-27 14:43:06 - Computing log-probabilities for Right-Lateral-Ventricle.
-    Process: 3031 - 2026-10-27 14:43:07 - Computing yhat for 2 response variables.
-
-
-
-.. code:: text
-
-    Output()
-
-
-
-.. raw:: html
-
-    <pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"></pre>
-
-
-
-
-.. code:: text
-
-    Output()
-
-
-
-.. raw:: html
-
-    <pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"></pre>
-
-
-
-.. code:: text
-
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/arviz_stats/loo/loo_helper.py:1169: UserWarning: Estimated shape parameter of Pareto distribution is greater than 0.70 for one or more samples. You should consider using a more robust model, this is because importance sampling is less likely to work well if the marginal posterior and LOO posterior are very different. This is more likely to happen with a non-robust model and highly influential observations.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.4.0, but you are running v1.4.0. Loading this model in v1.4.0...
       warnings.warn(
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/arviz_stats/loo/loo_helper.py:1169: UserWarning: Estimated shape parameter of Pareto distribution is greater than 0.70 for one or more samples. You should consider using a more robust model, this is because importance sampling is less likely to work well if the marginal posterior and LOO posterior are very different. This is more likely to happen with a non-robust model and highly influential observations.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.4.0, but you are running v1.4.0. Loading this model in v1.4.0...
       warnings.warn(
-
-
-
-.. code:: text
-
-    Output()
-
-
-
-.. raw:: html
-
-    <pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"></pre>
-
-
-
-
-.. code:: text
-
-    Output()
-
-
-
-.. raw:: html
-
-    <pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"></pre>
-
-
-
-.. code:: text
-
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/arviz_stats/loo/loo_helper.py:1169: UserWarning: Estimated shape parameter of Pareto distribution is greater than 0.70 for one or more samples. You should consider using a more robust model, this is because importance sampling is less likely to work well if the marginal posterior and LOO posterior are very different. This is more likely to happen with a non-robust model and highly influential observations.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.4.0, but you are running v1.4.0. Loading this model in v1.4.0...
       warnings.warn(
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/arviz_stats/loo/loo_helper.py:1169: UserWarning: Estimated shape parameter of Pareto distribution is greater than 0.70 for one or more samples. You should consider using a more robust model, this is because importance sampling is less likely to work well if the marginal posterior and LOO posterior are very different. This is more likely to happen with a non-robust model and highly influential observations.
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.4.0, but you are running v1.4.0. Loading this model in v1.4.0...
+      warnings.warn(
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/migration.py:178: UserWarning: This model was saved with PCNtoolkit v1.4.0, but you are running v1.4.0. Loading this model in v1.4.0...
+      warnings.warn(
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/arviz_stats/loo/loo_helper.py:1169: UserWarning: Estimated shape parameter of Pareto distribution is greater than 0.70 for one or more samples. You should consider using a more robust model, this is because importance sampling is less likely to work well if the marginal posterior and LOO posterior are very different. This is more likely to happen with a non-robust model and highly influential observations.
+      warnings.warn(
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/arviz_stats/loo/loo_helper.py:1169: UserWarning: Estimated shape parameter of Pareto distribution is greater than 0.70 for one or more samples. You should consider using a more robust model, this is because importance sampling is less likely to work well if the marginal posterior and LOO posterior are very different. This is more likely to happen with a non-robust model and highly influential observations.
+      warnings.warn(
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/arviz_stats/loo/loo_helper.py:1169: UserWarning: Estimated shape parameter of Pareto distribution is greater than 0.70 for one or more samples. You should consider using a more robust model, this is because importance sampling is less likely to work well if the marginal posterior and LOO posterior are very different. This is more likely to happen with a non-robust model and highly influential observations.
+      warnings.warn(
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/arviz_stats/loo/loo_helper.py:1169: UserWarning: Estimated shape parameter of Pareto distribution is greater than 0.70 for one or more samples. You should consider using a more robust model, this is because importance sampling is less likely to work well if the marginal posterior and LOO posterior are very different. This is more likely to happen with a non-robust model and highly influential observations.
       warnings.warn(
 
 
@@ -1435,23 +1345,23 @@ Compare normative models
           <td>NaN</td>
           <td></td>
           <td>3 k̂ &gt; 0.70</td>
-          <td>16.2</td>
-          <td>-150.0</td>
-          <td>13.0</td>
-          <td>0.53</td>
+          <td>47.1</td>
+          <td>-780.0</td>
+          <td>45.0</td>
+          <td>0.98</td>
         </tr>
         <tr>
           <th>model1</th>
           <td>1</td>
-          <td>-0.0</td>
-          <td>18.0</td>
-          <td>0.56</td>
-          <td>N &lt; 100</td>
-          <td>2 k̂ &gt; 0.70</td>
-          <td>11.2</td>
-          <td>-150.0</td>
-          <td>12.0</td>
-          <td>0.47</td>
+          <td>-90.0</td>
+          <td>13.0</td>
+          <td>1.0</td>
+          <td></td>
+          <td>3 k̂ &gt; 0.70</td>
+          <td>26.8</td>
+          <td>-870.0</td>
+          <td>43.0</td>
+          <td>0.02</td>
         </tr>
       </tbody>
     </table>
@@ -1504,24 +1414,24 @@ Compare normative models
           <td>0.0</td>
           <td>NaN</td>
           <td></td>
-          <td>2 k̂ &gt; 0.70</td>
-          <td>15.0</td>
-          <td>-150.0</td>
-          <td>11.0</td>
-          <td>0.57</td>
+          <td>5 k̂ &gt; 0.70</td>
+          <td>47.5</td>
+          <td>-1090.0</td>
+          <td>45.0</td>
+          <td>0.6</td>
         </tr>
         <tr>
           <th>model1</th>
           <td>1</td>
-          <td>-10.0</td>
-          <td>19.0</td>
-          <td>0.76</td>
-          <td>N &lt; 100</td>
-          <td>3 k̂ &gt; 0.70</td>
-          <td>22.3</td>
-          <td>-170.0</td>
-          <td>18.0</td>
-          <td>0.43</td>
+          <td>-0.0</td>
+          <td>8.5</td>
+          <td>0.69</td>
+          <td></td>
+          <td>2 k̂ &gt; 0.70</td>
+          <td>21.5</td>
+          <td>-1100.0</td>
+          <td>46.0</td>
+          <td>0.4</td>
         </tr>
       </tbody>
     </table>

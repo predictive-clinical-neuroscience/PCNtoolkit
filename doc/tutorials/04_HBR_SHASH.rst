@@ -53,7 +53,7 @@ Imports
 
 .. code:: text
 
-    /tmp/ipykernel_2742/684108500.py:32: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
+    /tmp/ipykernel_2643/684108500.py:32: Pandas4Warning: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
       pd.options.mode.chained_assignment = None  # default='warn'
 
 
@@ -310,6 +310,13 @@ Likelihood, which we will use to model our response variable.
         likelihood=SHASHbLikelihood(mu, sigma, epsilon, delta),
     )
 
+
+.. code:: text
+
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 2643 - 2026-12-02 17:22:55 - Passing ['draws', 'tune', 'cores', 'chains', 'nuts_sampler', 'progressbar'] directly to HBR(...) is deprecated. Use HBR(inference_method=MCMC(...)) instead.
+      warnings.warn(message, category)
+
+
 After specifying the regression model, we can configure a normative
 model.
 
@@ -447,15 +454,15 @@ And finally the ridge plot:
 
 .. code:: text
 
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
-    /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+    /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/seaborn/axisgrid.py:123: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
       self._figure.tight_layout(*args, **kwargs)
     /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/plotter.py:1132: UserWarning: Tight layout not applied. tight_layout cannot make Axes height small enough to accommodate all Axes decorations.
       g.figure.tight_layout()
@@ -536,19 +543,19 @@ Evaluation statistcs are stored in the NormData object:
       <tbody>
         <tr>
           <th>WM-hypointensities</th>
-          <td>0.347995</td>
-          <td>1.193022</td>
-          <td>0.082413</td>
-          <td>0.320615</td>
-          <td>0.686963</td>
-          <td>-0.731975</td>
-          <td>0.347449</td>
-          <td>659.741486</td>
-          <td>0.48608</td>
-          <td>2.567189e-52</td>
-          <td>0.652551</td>
-          <td>0.986565</td>
-          <td>0.330588</td>
+          <td>0.347916</td>
+          <td>1.185445</td>
+          <td>0.08249</td>
+          <td>0.320363</td>
+          <td>0.666416</td>
+          <td>-0.752523</td>
+          <td>0.347404</td>
+          <td>659.764102</td>
+          <td>0.486386</td>
+          <td>2.170061e-52</td>
+          <td>0.652596</td>
+          <td>0.986685</td>
+          <td>0.327567</td>
         </tr>
       </tbody>
     </table>
@@ -610,19 +617,19 @@ Evaluation statistcs are stored in the NormData object:
       <tbody>
         <tr>
           <th>WM-hypointensities</th>
-          <td>0.394835</td>
-          <td>0.457966</td>
+          <td>0.394766</td>
+          <td>0.457572</td>
           <td>0.180713</td>
-          <td>0.34712</td>
-          <td>0.746726</td>
-          <td>-0.372543</td>
-          <td>0.387014</td>
-          <td>473.856885</td>
-          <td>0.513068</td>
-          <td>6.676649e-16</td>
-          <td>0.612986</td>
-          <td>0.980382</td>
-          <td>-0.509495</td>
+          <td>0.346954</td>
+          <td>0.718028</td>
+          <td>-0.401241</td>
+          <td>0.38712</td>
+          <td>473.815906</td>
+          <td>0.51307</td>
+          <td>6.674849e-16</td>
+          <td>0.61288</td>
+          <td>0.980209</td>
+          <td>-0.512416</td>
         </tr>
       </tbody>
     </table>
@@ -635,12 +642,12 @@ What’s next?
 Now we have a normative hierarchical Bayesian regression model, we can
 use it to:
 
--  Make predictions on new data
--  Harmonize data, this means that we ‘remove’ the batch effects from
-   the data, by simulating what the data would have looked like if all
-   data was from the same batch.
--  Synthesize new data
--  Extend the model using data from new batches
+- Make predictions on new data
+- Harmonize data, this means that we ‘remove’ the batch effects from the
+  data, by simulating what the data would have looked like if all data
+  was from the same batch.
+- Synthesize new data
+- Extend the model using data from new batches
 
 Predicting
 ~~~~~~~~~~
@@ -851,3 +858,10 @@ with the covariates, this is the model for you:
         nuts_sampler="nutpie",
         likelihood=SHASHbLikelihood(mu, sigma, epsilon, delta),
     )
+
+
+.. code:: text
+
+    /home/runner/work/PCNtoolkit/PCNtoolkit/pcntoolkit/util/output.py:401: UserWarning: Process: 2643 - 2026-12-02 17:24:03 - Passing ['draws', 'tune', 'cores', 'chains', 'nuts_sampler', 'progressbar'] directly to HBR(...) is deprecated. Use HBR(inference_method=MCMC(...)) instead.
+      warnings.warn(message, category)
+
