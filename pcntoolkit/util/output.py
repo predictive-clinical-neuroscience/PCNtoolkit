@@ -206,6 +206,10 @@ class Warnings:
         "Your transfer data don't have the batch effect(s): {batch_effects}, that "
         "the pretrained model was trained with. This may lead to biased results."
     )
+    EXTEND_DATA_FEWER_BATCH_EFFECTS = (
+        "Extend data contain fewer batch effects than training data. "
+        "The extended model will not include them."
+    )
     MODEL_SAVED_WITH_NEWER_VERSION = (
         "This model was saved with PCNtoolkit v{saved_version}, "
         "but you are running v{current_version}. "
