@@ -1,7 +1,10 @@
 import matplotlib
 import matplotlib.pyplot as plt
+import numpy as np
+import pytest
+import xarray as xr
 
-from pcntoolkit.util.plotter import _plot_qq
+from pcntoolkit.util.plotter import _plot_centiles_advanced, _plot_qq
 from test.fixtures.plotter_fixtures import create_test_data_with_z
 
 # Use non-interactive backend so no display is needed.
@@ -83,4 +86,50 @@ def test_004_plot_qq_should_reflectNewTitle_when_setAfterReturn():
     assert ax_left.get_title() == "left panel"
     assert ax_right.get_title() == "right panel"
 
+    plt.close(fig)
+
+
+
+
+@pytest.mark.parametrize(
+    "show_other,show_legend,selected,expected",
+    [
+        (True, True, ["A"], True),
+        (False, True, ["A"], False),
+        (True, False, ["A"], False),
+        (True, True, ["A", "B"], False),
+        (True, True, [], True),
+    ],
+)
+def test_other_data_legend(
+    show_other: bool, show_legend: bool, selected: list[str], expected: bool
+) -> None:
+    """Only a visible, nonempty other-data layer gets a legend entry."""
+    data = create_test_data_with_z()
+    grid = data.copy(deep=True)
+    grid["centiles"] = xr.DataArray(
+        np.zeros((len(grid.observations), 1, 1)),
+        dims=("observations", "response_vars", "centile"),
+        coords={
+            "observations": grid.observations,
+            "response_vars": grid.response_vars,
+            "centile": [0.5],
+        },
+    )
+    fig = _plot_centiles_advanced(
+        grid,
+        response_var="metric",
+        covariate="age",
+        batch_effects={"site": selected},
+        scatter_data=data,
+        harmonize_data=False,
+        show_other_data=show_other,
+        show_legend=show_legend,
+        show_centile_labels=False,
+    )
+    legend = fig.axes[0].get_legend()
+    labels = [text.get_text() for text in legend.get_texts()] if legend else []
+    assert labels.count("Other data") == int(expected)
+    if not show_legend:
+        assert legend is None
     plt.close(fig)
