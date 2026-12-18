@@ -251,18 +251,18 @@ class Evaluator:
         BIC is a criterion for model selection that statistics the trade-off between
         model fit and complexity.
 
-        Warning: approximate. It uses squared errors only and counts 0
-        parameters, so it ignores the predicted distribution and model size
-        (see issue #603).
-
         Parameters
         ----------
         data : NormData
             Data container with predictions and actual values. Must contain 'y' and 'Yhat' variables.
         """
         Output.warning(
-            "BIC is approximate: it uses squared errors only and counts 0 parameters, "
-            "so it ignores the predicted distribution and model size. See issue #603."
+            "This BIC assumes Gaussian errors with constant variance. It only uses "
+            "the predicted mean, not the predicted spread or shape (e.g. SHASH "
+            "skew and tails), so two models with the same mean but different "
+            "centiles get the same BIC. It also does not penalise models with more "
+            "parameters. We recommend not using it in your analyses for now. "
+            "See issue #603."
         )
         for responsevar in data.response_var_list:
             resp_predict_data = data.sel(response_vars=responsevar)
