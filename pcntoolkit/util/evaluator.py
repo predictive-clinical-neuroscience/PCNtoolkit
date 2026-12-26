@@ -587,6 +587,11 @@ class Evaluator:
 
         This metric is adopted from Zamanzadeh et al. (2026).
 
+        Entries where either ``Y`` or ``centiles`` is ``NaN`` or ``±inf`` are
+        excluded per centile level (consistent with ``_evaluate_skew`` and
+        ``_evaluate_kurt``). Batch combinations with no valid observations
+        yield ``NaN`` and are ignored when averaging across combinations.
+
         Parameters
         ----------
         data : NormData
@@ -596,14 +601,15 @@ class Evaluator:
         Returns
         -------
         float
-            Mean absolute centile error, averaged over all batch groups.
+            Mean absolute centile error, averaged over all valid batch groups,
+            or ``NaN`` if no valid observations exist.
         """
         # True response values
-        y = data["Y"].values
+        y = np.asarray(data["Y"].values, dtype=np.float64)
         # Nominal centile levels, E.g. [0.05, 0.1, ..., 0.95]
-        centile_list = data.centile.values
+        centile_list = np.asarray(data.centile.values, dtype=np.float64)
         # Predicted centile curves for each subject
-        centile_data = data.centiles.values
+        centile_data = np.asarray(data.centiles.values, dtype=np.float64)
 
         # Collect one MACE value for each unique batch effect
         batch_mace: list[float] = []
@@ -628,21 +634,37 @@ class Evaluator:
                 unique_batch_effects,
                 be_dims,
             ):
-                # Compute the empirical centile for this batch group.
-                empirical_centiles = (centile_data[:, mask] >= y[mask]).mean(axis=1)
-
-                # MACE for this combination
+                # MACE for this combination (NaN if no valid observations)
                 batch_mace.append(
-                    float(np.abs(centile_list - empirical_centiles).mean())
+                    self._group_mace(centile_list, centile_data[:, mask], y[mask])
                 )
 
-            # Average MACE across all combinations
-            return float(np.mean(batch_mace))
+            if not np.any(~np.isnan(batch_mace)):
+                return float("nan")
 
-        else:
-            # Compute MACE if data have no batch effect
-            empirical_centiles = (centile_data >= y).mean(axis=1)
-            return float(np.abs(centile_list - empirical_centiles).mean())
+            # Average MACE across valid combinations
+            return float(np.nanmean(batch_mace))
+
+        # Compute MACE if data have no batch effect
+        return self._group_mace(centile_list, centile_data, y)
+
+    @staticmethod
+    def _group_mace(
+        centile_list: np.ndarray,
+        centile_data: np.ndarray,
+        y: np.ndarray,
+    ) -> float:
+        """Compute MACE for one group, excluding NaN and ±inf entries."""
+        valid = np.isfinite(y) & np.isfinite(centile_data)
+        counts = valid.sum(axis=1)
+        nonzero = counts > 0
+        if not np.any(nonzero):
+            return float("nan")
+
+        hits = np.where(valid, centile_data >= y, 0.0).sum(axis=1)
+        empirical_centiles = np.full(len(centile_list), np.nan, dtype=np.float64)
+        empirical_centiles[nonzero] = hits[nonzero] / counts[nonzero]
+        return float(np.nanmean(np.abs(centile_list - empirical_centiles)))
 
     def _evaluate_mape(self, data: NormData) -> float:
         """

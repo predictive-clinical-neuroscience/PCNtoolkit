@@ -109,3 +109,85 @@ def test_002_mace_should_averageAllSubjects_when_noBatchEffects() -> None:
 
     # Check MACE value
     assert 0.0 <= actual <= 1.0
+
+
+def _make_mace_data(
+    y: np.ndarray,
+    centile_levels: np.ndarray,
+    centile_matrix: np.ndarray,
+    batch_effects: np.ndarray | None = None,
+) -> NormData:
+    """Build single-response NormData with explicit Y and centiles."""
+    n_obs = len(y)
+    attrs: dict[str, list[str]] = {
+        "covariates": ["age"],
+        "response_vars": ["test_metric"],
+    }
+    if batch_effects is not None:
+        attrs["batch_effect_dims"] = ["site"]
+
+    data = NormData.from_ndarrays(
+        name="mace_test",
+        X=np.arange(n_obs, dtype=np.float64).reshape(-1, 1),
+        Y=y.reshape(-1, 1),
+        batch_effects=batch_effects,
+        subject_ids=np.arange(n_obs),
+        attrs=attrs,
+    )
+    single = data.sel({"response_vars": "test_metric"})
+    single["centiles"] = xr.DataArray(
+        centile_matrix,
+        dims=("centile", "observations"),
+        coords={"centile": centile_levels},
+    )
+    return single
+
+
+def test_003_mace_excludes_nan_and_inf_unbatched() -> None:
+    """NaN and ±inf entries in Y or centiles are excluded without mutation."""
+    levels = np.array([0.1, 0.5, 0.9])
+    y = np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, np.nan, np.inf, -np.inf])
+    centiles = np.array([np.full(11, 0.5), np.full(11, 3.5), np.full(11, 6.5)])
+    centiles[1, 0] = np.nan
+
+    data = _make_mace_data(y, levels, centiles)
+    y_before = data["Y"].values.copy()
+    c_before = data["centiles"].values.copy()
+
+    actual = Evaluator()._evaluate_mace(data)
+    # Valid counts: level 0.1 -> 1/8, level 0.5 -> 3/7, level 0.9 -> 7/8
+    expected_emp = np.array([1 / 8, 3 / 7, 7 / 8])
+    expected = float(np.mean(np.abs(levels - expected_emp)))
+
+    assert np.isclose(actual, expected)
+    np.testing.assert_allclose(data["Y"].values, y_before, equal_nan=True)
+    np.testing.assert_allclose(data["centiles"].values, c_before, equal_nan=True)
+
+
+def test_004_mace_skips_all_nan_batch_group() -> None:
+    """An all-NaN/inf batch combination yields NaN and is skipped in averaging."""
+    levels = np.array([0.1, 0.5, 0.9])
+    y = np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, np.nan, -np.inf])
+    centiles = np.array([np.full(10, 0.5), np.full(10, 3.5), np.full(10, 6.5)])
+    batches = np.array([["sA"]] * 8 + [["sB"]] * 2)
+
+    data = _make_mace_data(y, levels, centiles, batch_effects=batches)
+    actual = Evaluator()._evaluate_mace(data)
+    expected = float(np.mean(np.abs(levels - np.array([1 / 8, 4 / 8, 7 / 8]))))
+
+    assert np.isclose(actual, expected)
+
+
+def test_005_mace_returns_nan_when_all_entries_invalid() -> None:
+    """All-NaN/inf inputs return NaN in both unbatched and batched modes."""
+    levels = np.array([0.1, 0.5, 0.9])
+    y = np.array([np.nan, np.inf, -np.inf])
+    centiles = np.array([np.full(3, 0.5), np.full(3, 3.5), np.full(3, 6.5)])
+
+    unbatched = _make_mace_data(y, levels, centiles)
+    assert np.isnan(Evaluator()._evaluate_mace(unbatched))
+
+    batched = _make_mace_data(
+        y, levels, centiles, batch_effects=np.array([["sA"], ["sA"], ["sB"]])
+    )
+    assert np.isnan(Evaluator()._evaluate_mace(batched))
