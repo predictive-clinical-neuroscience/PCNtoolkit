@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import warnings
 from os import PathLike
 from typing import TYPE_CHECKING
 
@@ -10,6 +11,7 @@ import xarray as xr
 from pcntoolkit.math_functions.velocity import (
     compute_thriveline_y,
     compute_thriveline_z,
+    conditional_forecast,
     thrivelines_to_dataframe,
 )
 
@@ -25,10 +27,9 @@ if TYPE_CHECKING:
 class VelocityModel(LongitudinalScore):
     """Velocity model introduced by Bayer et al., 2026 (preprint).
 
-    It works with any regression model and any number of visits. With more
-    than two visits, only the last two are used.
-    TODO: Using on the full visit history and not only the most recent
-    transition can be done with ``conditional_forecast()``
+    It works with any regression model and any number of visits.
+    Z-gain is computed by conditioning the latest visit on all
+    available valid preceding visits.
 
     Parameters
     ----------
@@ -197,6 +198,11 @@ class VelocityModel(LongitudinalScore):
 
         Near 0: the person changed as expected. Below -1.96: an unusually
         large decline. Above +1.96: an unusually large rise.
+        
+        The latest visit is determined by visit order. Historical visits
+        with non-finite z-scores or covariate values are ignored. Subjects
+        without a valid latest visit or sufficient valid history receive
+        NaN. Invalid joint correlation matrices produce a warning and NaN.
 
         Parameters
         ----------
@@ -242,36 +248,61 @@ class VelocityModel(LongitudinalScore):
         )
         # Score one response variable at a time.
         for j, rv in enumerate(response_vars):
-            # Read the z-scores for this single response variable.
             z_rv = score_data.Z.sel(response_vars=rv).values
-            # Score one subject at a time.
+
             for subject in subjects:
-                # Find the visit rows for the current subject.
                 idx = np.where(subject_ids == subject)[0]
-                # Skip subjects that do not have enough visits.
-                # TODO: Check if this allow the test data to have both
-                # longitudinal and single-visit subjects as we remove
-                # here the single-visit ones.
+
                 if len(idx) < 2:
                     continue
-                # Sort the visits into time order.
-                ordered = idx[np.argsort(visits[idx])]
-                # For longer trajectories, use the last observed step.
-                # Keep only the last two visits for this score.
-                obs_prev, obs_last = ordered[-2], ordered[-1]
-                # TODO: Discuss with Johanna if it makes sense to round the
-                # age here.
-                age_prev = int(round(ages[obs_prev]))
-                age_last = int(round(ages[obs_last]))
 
-                # Read the correlation for this visit pair. get_correlation() clamps the
-                # ages to the matrix and keeps the denominator away from zero.
-                r = self.correlation_matrix.get_correlation(rv, age_prev, age_last)
-                denominator = np.sqrt(1.0 - r**2)
-                # Compute zgain
-                scores[subject_index[subject], j] = (
-                    z_rv[obs_last] - r * z_rv[obs_prev]
-                ) / denominator
+                # Sort all visits into time order.
+                ordered = idx[np.argsort(visits[idx])]
+                ordered_z = z_rv[ordered]
+                ordered_ages = ages[ordered]
+
+                valid = np.isfinite(ordered_z) & np.isfinite(ordered_ages)
+
+                # The latest visit must have a valid observation.
+                # At least one valid historical visit is also required.
+                if not valid[-1] or np.count_nonzero(valid) < 2:
+                    continue
+
+                # Condition on the available valid visit history.
+                ordered_z = ordered_z[valid]
+                timepoints = [int(round(age)) for age in ordered_ages[valid]]
+
+                # Construct the joint correlation matrix.
+                n_visits = len(timepoints)
+                correlation = np.eye(n_visits, dtype=float)
+
+                for a in range(n_visits):
+                    for b in range(a + 1, n_visits):
+                        r = self.correlation_matrix.get_correlation(
+                            rv, timepoints[a], timepoints[b]
+                        )
+                        correlation[a, b] = r
+                        correlation[b, a] = r
+
+                # Condition the latest observation on all previous visits.
+                try:
+                    mean, variance = conditional_forecast(
+                        ordered_z[:-1],
+                        correlation,
+                    )
+                except (ValueError, np.linalg.LinAlgError):
+                    warnings.warn(
+                        f"Invalid joint correlation matrix for "
+                        f"subject {subject!r}, response variable "
+                        f"{rv!r}. Z-gain is set to NaN.",
+                        UserWarning,
+                        stacklevel=2,
+                    )
+                    continue
+
+                scores[subject_index[subject], j] = (ordered_z[-1] - mean) / np.sqrt(
+                    variance
+                )
 
         # Store the result so it can be retrieved later via self.zgain, even
         # if the caller does not keep the returned value.

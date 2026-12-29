@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 import xarray as xr
+from scipy.linalg import solve_triangular
 from scipy.stats import norm
 from sklearn.linear_model import LinearRegression
 
@@ -24,6 +25,69 @@ if TYPE_CHECKING:
 # Same default centiles as NormativeModel.compute_centiles, so thrivelines
 # start on the centile curves that are plotted by default.
 DEFAULT_THRIVELINE_CENTILES = [0.05, 0.25, 0.5, 0.75, 0.95]
+
+
+def conditional_forecast(
+    z_history: np.ndarray,
+    correlation: np.ndarray,
+) -> tuple[float, float]:
+    """Compute the conditional mean and variance of the latest z-score.
+
+    Parameters
+    ----------
+    z_history : np.ndarray
+        Z-scores from all preceding visits.
+    correlation : np.ndarray
+        Joint correlation matrix of all visits, with the latest
+        visit in the final row and column.
+
+    Returns
+    -------
+    tuple[float, float]
+        Conditional mean and variance of the latest z-score.
+
+    Raises
+    ------
+    ValueError
+        If the inputs have incompatible dimensions, contain
+        non-finite values, or do not form a valid correlation matrix.
+    np.linalg.LinAlgError
+        If the correlation matrix is not positive definite.
+    """
+    n_visits = z_history.size + 1
+
+    if (
+        z_history.ndim != 1
+        or z_history.size == 0
+        or correlation.shape != (n_visits, n_visits)
+    ):
+        raise ValueError("Incompatible history and correlation dimensions.")
+
+    if not np.isfinite(z_history).all():
+        raise ValueError("Z-score history contains non-finite values.")
+
+    if not np.isfinite(correlation).all():
+        raise ValueError("Correlation matrix contains non-finite values.")
+
+    if not np.allclose(correlation, correlation.T):
+        raise ValueError("Correlation matrix must be symmetric.")
+
+    if not np.allclose(np.diag(correlation), 1.0):
+        raise ValueError("Correlation matrix must have a unit diagonal.")
+
+    cholesky = np.linalg.cholesky(correlation)
+
+    transformed_history = solve_triangular(
+        cholesky[:-1, :-1],
+        z_history,
+        lower=True,
+    )
+
+    conditional_mean = float(cholesky[-1, :-1] @ transformed_history)
+    conditional_variance = float(cholesky[-1, -1] ** 2)
+
+    return conditional_mean, conditional_variance
+
 
 # ------------------------------------------------------------------- #
 # Correlation matrix
@@ -511,7 +575,7 @@ def compute_thriveline_y(
         Ages from ``compute_thriveline_z``, same shape as ``thrive_Z``.
     covariate : str, optional
         Name of the covariate on the x-axis, e.g. ``"age"``. Only needed
-        when the model has more than one covariate. That way it knows to put 
+        when the model has more than one covariate. That way it knows to put
         all other covariates at the middle of their range.
     batch_effects : dict of str, optional
         Batch effect level to draw the lines for, e.g. ``{"site": "A"}``.
